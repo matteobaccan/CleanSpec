@@ -22,7 +22,7 @@ The Omniprompt is usually easy to spot from the outside and hard to fix from the
 
 **Symptom.** High-gradient, unquantified language standing in for a testable requirement: "handle errors robustly and gracefully," "the interface must be fast, intuitive, and responsive," "make sure the system scales well under load."
 
-**Example.** A performance requirement written as "the checkout page should feel snappy even during a flash sale," with no number anywhere near it.
+**Example.** An error-handling requirement written as "handle errors during checkout robustly and gracefully," with no error named anywhere near it — or its performance twin, "the checkout page should feel snappy even during a flash sale," with no number anywhere near it.
 
 **Consequence.** An agent facing a Handwave inserts an empty `try/except`, hallucinates a generic error message, or ignores concurrency altogether, because "robust" and "snappy" have no formal referent to synthesize code against — Chapter 5's argument about unquantified adjectives, restated as a symptom with a name.
 
@@ -68,11 +68,11 @@ Domain Leakage is the smell most likely to pass an ordinary review unremarked, b
 
 **Symptom.** An invariant stated once, clearly, in the specification everyone reads, and enforced by no test anywhere in the suite.
 
-**Example.** Chapter 8's `PaymentGatewayPort`, whose `I-1` requires every adapter to deduplicate a charge within a sixty-second idempotency window, with no conformance test run against Stripe, Adyen, or the CI test double to confirm any of the three actually does.
+**Example.** Chapter 8's `PaymentGatewayPort`, whose `I-1` requires every adapter to deduplicate a charge within a sixty-second idempotency window, with no conformance test run against the primary payment provider's adapter, the fallback payment provider's adapter, or the CI test double to confirm any of the three actually does.
 
 **Consequence.** The specification and the team both believe the system has a property it does not verifiably have, which Chapter 3 already named worse than having no stated invariant at all, because the false confidence suppresses the very scrutiny that would have caught the gap.
 
-**Cure.** Normalize Modal Verbs (Chapter 14). Many ghost invariants begin as a `MUST` in the abstract port and quietly become a `SHOULD` somewhere in an adapter's own restatement of the rule, and it is the weakened modal that lets an implementer treat the obligation as negotiable. Forcing every restatement back to the same uppercase keyword the invariant actually requires surfaces the question a `SHOULD` lets slide: if this is genuinely non-negotiable, where is the test that fails when it is violated?
+**Cure.** Normalize Modal Verbs (Chapter 14). Many ghost invariants begin as a `MUST` in the abstract port and quietly become a `SHOULD` somewhere in an adapter's own restatement of the rule, and it is the weakened modal that lets an implementer treat the obligation as negotiable. Forcing every restatement back to the same uppercase keyword the invariant actually requires surfaces the question a `SHOULD` lets slide: if this is genuinely non-negotiable, where is the test that fails when it is violated? The refactoring's last step answers it, and Chapter 8 already named the answer: a conformance test run against every adapter, without which the normalized keyword is only a louder ghost.
 
 Not every Ghost Invariant announces itself through a weakened modal, and it is worth naming the quieter variant too. Some are simply never restated anywhere an implementer would see them while writing an adapter — the invariant lives in the abstract port's document and nowhere else, and an engineer implementing a third adapter six months later never opens that file at all. Normalizing the modal verb only helps once the invariant is at least visible; the prerequisite, which Chapter 11's context budgeting already assumes, is that every adapter task actually loads the port's specification before Execute begins.
 
@@ -96,7 +96,7 @@ Read the paragraph above once more and count the states it actually implies: pen
 
 **Consequence.** A generator satisfies the example with a hardcoded special case exactly as readily as with a correct general rule, because a single input-output pair does not distinguish between the two — the failure mode Chapter 10 built an entire chapter's argument for property-based testing around.
 
-**Cure.** Extract Invariant from Examples (Chapter 14), the refactoring that takes the worked example and derives the universal property it was always gesturing at — here, that a discount never exceeds the subtotal and a final price is never negative — so the specification states the rule instead of one instance of it.
+**Cure.** Extract Invariant from Examples (Chapter 14), the refactoring that takes the worked example and derives the universal property it was always gesturing at — here, that a final price never exceeds the subtotal, is never negative, and equals what remains after each code removes its rate's share of the running total — so the specification states the rule instead of one instance of it.
 
 This smell is deceptive because an example is genuinely useful — Chapter 10 kept the ninety-dollar cart in the suite as a regression test even after the property test took over the load-bearing work. The defect is not the presence of an example; it is the absence of anything beside it. A document with one worked case and a general rule is well specified. A document with only the worked case has mistaken an illustration for the thing it was supposed to illustrate.
 
@@ -128,20 +128,20 @@ The test for this smell is almost mechanical, which is what makes it one of the 
 
 **Symptom.** A specification that still exists in the repository, still carries a `status` of `active`, and no longer describes what the code actually does — and, crucially, that nobody on the team trusts enough to read before making a change.
 
-**Example.** `SPEC-ACCT-003` at the moment just before Chapter 12's on-call engineer's fix: nothing wrong with the document on its face, and already quietly out of step with production behavior around a boundary condition the document had never addressed.
+**Example.** `warehouse-allocation.md`, an Inventory document of fourteen hundred lines: `status: active`, last edited two years ago, describing an allocation scheme across three warehouses of which Meridian has since closed one. Inventory's engineers read the code instead, and a new hire is told in the first week not to trust the file.
 
-**Consequence.** An agent asked to regenerate against a Zombie Spec reproduces the stale document faithfully, silently reintroducing behavior a human already fixed by hand — exactly Chapter 12's opening incident, replayed a month later on an unrelated ticket.
+**Consequence.** An agent asked to regenerate against a Zombie Spec reproduces the stale document faithfully, silently reintroducing behavior the code left behind long ago — the mechanism of Chapter 12's opening incident, at the scale of a whole document instead of one missing clause.
 
 **Cure.** Extract Bounded Context Spec (Chapter 14) resurrects a zombie by carving a small, currently accurate document out of whatever the team can still verify against production, rather than trying to rehabilitate the whole stale file at once; Chapter 12's reverse-drift procedure is what keeps a freshly resurrected document from decaying the same way twice.
 
-A Zombie Spec is the one smell in this catalog that a spec review, on its own, is structurally unable to catch, because the document being reviewed is not the one that is wrong — the disagreement lives between the document and a production system nobody is comparing it against in the room. Detecting a Zombie Spec is Chapter 12's job, not this chapter's: the drift-detection tooling that checks a specification against running behavior is the only mechanism with visibility into both sides of the gap at once.
+A Zombie Spec is the one smell in this catalog that a spec review, on its own, can suspect and cannot confirm, because the document being reviewed is not the one that is wrong — the disagreement lives between the document and a production system nobody is comparing it against in the room. A reviewer who asks the detection question and gets a shrug has a suspect. Confirming it is Chapter 12's job, not this chapter's: the drift-detection tooling that checks a specification against running behavior is the only mechanism with visibility into both sides of the gap at once.
 
 ## Summary
 
 | Smell | Detection question | Refactoring |
 | :--- | :--- | :--- |
 | The Omniprompt | Does this file have more than one reason to change? | Extract Bounded Context Spec |
-| The Handwave | Could two competent engineers implement this sentence differently and both be right? | Introduce Failure Matrix |
+| The Handwave | Could two competent engineers implement this sentence with observably different behavior and both claim to conform? | Introduce Failure Matrix |
 | Syntactic Micromanagement | Does this clause name a variable, a loop, or an algorithm instead of an outcome? | Replace Procedure with Postcondition |
 | Domain Leakage | Would this clause survive swapping the database or the framework? | Invert Infrastructure Dependency |
 | Happy Path Only | Does this document say anything about what happens when something goes wrong? | Introduce Failure Matrix |

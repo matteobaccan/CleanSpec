@@ -2,11 +2,11 @@
 
 These four appendices are reference material, not a fifth part of the argument. Each one distills a discipline the main chapters spent a full chapter deriving into a form meant to sit open in a second window while you draft, review, or onboard a colleague — the template to start from, the vocabulary to check against, the checklist to run before a document leaves review, and the shared terms to point a newcomer at instead of re-explaining them from scratch every time.
 
-None of the four appendices replaces reading the chapter it summarizes. A template filled in without understanding why each section exists produces a document that satisfies `check_manuscript.py`-style structural linting and still contains every smell Chapter 13 catalogs; a checklist run mechanically by someone who has not internalized what each question is actually testing for becomes a box-ticking exercise rather than a review. Treat what follows as compressed notation for arguments made in full elsewhere, in the same spirit RFC 2119's own cheat sheet in Appendix B compresses a standard that took the IETF far more than one page to justify.
+None of the four appendices replaces reading the chapter it summarizes. A template filled in without understanding why each section exists produces a document that satisfies a structural linter and still contains every smell Chapter 13 catalogs; a checklist run mechanically by someone who has not internalized what each question is actually testing for becomes a box-ticking exercise rather than a review. Treat what follows as compressed notation for arguments made in full elsewhere, in the same spirit RFC 2119's own cheat sheet in Appendix B compresses a standard that took the IETF far more than one page to justify.
 
 ## Appendix A: Clean Spec Template
 
-Copy the block below as the starting point for any new specification. Replace every bracketed placeholder; delete no section, even when its content is only the word "None." Chapter 9 develops the reasoning behind each part in full, and Chapter 15's assembled `SPEC-CORE-001` is the fullest worked example of every section filled in at once.
+Copy the block below as the starting point for any new specification. Replace every bracketed placeholder; delete no section, even when its content is only the word "None." Chapter 9 develops the reasoning behind each part in full, and Chapter 15's assembled `SPEC-CORE-001` is the longest worked example, though it states its rules as invariants and normative clauses rather than as a per-operation contract block. The one declared exception to the nine sections is a Level 0 architecture specification such as `SPEC-ARCH-000`, as Chapter 9 explains.
 
 ```markdown
 ---
@@ -26,6 +26,8 @@ supersedes: []
 [What this document governs, and what it explicitly does not.]
 
 ## 2. Normative Constraints
+
+[The BCP 14 boilerplate sentence from Appendix B.]
 
 - N-1: [A single obligation, using MUST, MUST NOT, SHOULD, SHOULD NOT, or MAY.]
 
@@ -63,7 +65,8 @@ supersedes: []
 ## 7. Test Requirements
 
 [What the derived suite must cover: one test per Failure Matrix row, one
-boundary test per Data Model bound, one property test per invariant.]
+test per State Rules row, one boundary test per Data Model bound, one
+property test per invariant.]
 
 ## 8. Open Questions
 
@@ -77,19 +80,19 @@ there are genuinely none.]
 
 ## Appendix B: RFC 2119 Cheat Sheet
 
-Chapter 5 develops the reasoning; this is the reference to keep open while drafting. The vocabulary fixes exactly one of the six kinds of ambiguity Chapter 5's taxonomy names — obligation strength — and nothing here substitutes for quantifying a magnitude, naming a channel, or resolving a referential gap; those still need the specific number, name, or clause the sentence was missing.
+Chapter 5 develops the reasoning; this is the reference to keep open while drafting. The vocabulary fixes exactly one of the seven kinds of ambiguity Chapter 5's taxonomy names — the modal one, obligation strength — and nothing here substitutes for quantifying a magnitude, naming a channel, or resolving a referential gap; those still need the specific number, name, or clause the sentence was missing.
 
 | Keyword | Meaning | Example |
 | :--- | :--- | :--- |
-| MUST / SHALL | An absolute requirement. | "The account **MUST** exist and be `ACTIVE`." |
+| MUST / REQUIRED / SHALL | An absolute requirement. | "The account **MUST** exist and be `ACTIVE`." |
 | MUST NOT / SHALL NOT | An absolute prohibition. | "Dispatch **MUST NOT** block the payment transaction." |
 | SHOULD / RECOMMENDED | A recommendation; valid reasons to deviate may exist, but the implications must be understood and weighed first. | "Retries **SHOULD** use exponential backoff." |
 | SHOULD NOT / NOT RECOMMENDED | The inverse recommendation; the same weighing applies before permitting the behavior. | "A single request **SHOULD NOT** exceed 1 MB." |
 | MAY / OPTIONAL | A genuinely discretionary feature; no caller may assume its presence or its absence. | "The system **MAY** additionally deliver by SMS." |
 
-The keywords carry this meaning **only** in uppercase. State the boilerplate sentence near the top of every specification that uses them:
+The keywords carry this meaning **only** in uppercase. State the boilerplate sentence, which is RFC 8174's own wording, near the top of every specification that uses them, as the template in Appendix A does:
 
-> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174, when, and only when, they appear in all capitals, as shown here.
+> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
 
 Four checks before a draft leaves review: no SHOULD is standing in for a MUST the author was reluctant to write; no MAY is standing in for an undecided question that belongs in Open Questions instead; no "will" is doing the work of a normative keyword; no SHOULD NOT is standing in for an absolute prohibition that needs MUST NOT. A fifth check catches what the vocabulary alone cannot: scan every adjective and adverb near a modal keyword — "quickly," "reasonably," "as needed" — and replace it with a number, a unit, or a named bound, because a precisely worded obligation attached to an unquantified magnitude is still, in practice, an instruction to guess.
 
@@ -116,7 +119,7 @@ Run every draft through both halves of this checklist before it leaves `review` 
 - Does the header carry `id`, `title`, `version`, `status`, `owner`, `depends_on`, and `supersedes`? A missing field is a question the document cannot answer about itself.
 - Are all nine sections present, in order, even where a section reads "None"? An omitted section is indistinguishable from one nobody thought to write.
 - Is every normative statement numbered `N-`, and every precondition, postcondition, and invariant numbered `P-`, `Q-`, or `I-`? An unnumbered rule cannot be cited by a test, a review comment, or a commit message.
-- Is the document under three hundred lines, or, if not, is the overage an honestly large single responsibility rather than a second domain that crept in? Length past the limit is a symptom to investigate, not an automatic failure.
+- Is the document at or under three hundred lines? The limit is hard: a document past it is split before it leaves review, into a companion specification when one responsibility is honestly large, or along the domain boundary when a second domain crept in.
 - Does every Failure Matrix row have a named domain code and a required action, not a generic "error"? A generic error tells a caller nothing it can branch on.
 - Does the file live at `specs/modules/<domain>/<id>-<slug>.md`, with any companion schema beside it? A specification with no fixed location invites exactly the "which document is current" confusion Chapter 9 opened with.
 - Does every schema set `additionalProperties: false`? A schema that admits arbitrary extra fields is a suggestion, not a contract.
@@ -124,9 +127,9 @@ Run every draft through both halves of this checklist before it leaves `review` 
 
 ## Appendix D: Glossary
 
-Roughly forty terms this book treats as load-bearing vocabulary, gathered here so a reader can look one up without hunting back through the chapter that coined it. Where a term was given a formal, numbered form earlier in the book, the glossary entry states the plain-language sense rather than reproducing the notation.
+Nearly sixty terms this book treats as load-bearing vocabulary, gathered here so a reader can look one up without hunting back through the chapter that coined it. Where a term was given a formal, numbered form earlier in the book, the glossary entry states the plain-language sense rather than reproducing the notation.
 
-**Agent instruction file.** A hand-written, non-normative document, such as one in the `CLAUDE.md` family, stating how work gets done in a repository — source of truth, workflow, coding constraints — never a business rule itself.
+**Agent instruction file.** A hand-written, non-normative document, such as `AGENTS.md`, stating how work gets done in a repository — source of truth, workflow, coding constraints — never a business rule itself.
 
 **Boundary test.** A test constructed at the exact edge of a schema's stated bound — the smallest legal value, or one unit past the largest allowed one — confirming a `minimum`, `maximum`, or `pattern` is actually enforced rather than merely documented on paper.
 
@@ -134,15 +137,15 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Changelog.** A specification's ninth mandatory section, recording one dated, attributed entry per version bump, naming the clause that changed rather than describing the change in vague terms.
 
-**Characterization test.** A test that pins a system's actual current behavior rather than its intended behavior, used to build a safety net before reverse-specifying or refactoring legacy code.
+**Characterization test.** A test whose expected values are recorded by running the existing system, pinning its actual current behavior rather than its intended behavior, used to build a safety net before re-synthesizing or refactoring legacy code.
 
 **Clean Spec.** The discipline this book teaches: writing specifications precise enough that a nondeterministic generator's output space narrows to correct implementations.
 
 **Commit pair.** A specification commit and its linked, regenerated implementation commit, authored separately and cross-referenced by hash, so a reviewer arguing about a business rule reviews exactly the commit that states it.
 
-**Conformance linter.** A CI tool that checks a specification and its code for drift: schema mismatches, missing error coverage, and broken traceability tags.
+**Conformance linter.** A CI tool that checks a specification and its code for drift: schema mismatches, missing spec coverage, broken traceability tags, and implementation commits with no specification commit behind them.
 
-**Constrained loop.** The four-state cycle — Init, Plan, Execute, Validate — a spec-driven agent moves through, receiving only the delta between expected and observed behavior on a failed validation rather than an open-ended conversation.
+**Constrained loop.** The four-state cycle — Init, Plan, Execute, Validate — a spec-driven agent moves through, receiving only the delta between expected and observed behavior on a failed validation rather than an open-ended conversation, with the return from Validate to Execute capped at three retries.
 
 **Constraint Density.** The ratio of formal constraints to total tokens in a specification; a Clean Spec maximizes it.
 
@@ -164,13 +167,13 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Hoare triple.** The notation $\{P\}\ C\ \{Q\}$: if precondition $P$ holds before command $C$ runs, postcondition $Q$ holds after.
 
+**Idempotency window.** A stated duration within which a repeated call carrying the same identifying key must be treated as a single operation rather than executed twice, and which every implementation of a port must honor at least as generously as the port's own contract states it must.
+
 **Invariant.** A condition that must hold at every moment an outside observer could look, for every path through the system, for all time.
 
 **Level 0, 1, 2.** The three concentric specification levels: architecture and boundaries, contracts and data model, and state rules and edge cases, respectively.
 
 **Loop invariant.** A truth about a specific mechanism's iteration, belonging in an implementation, not a specification.
-
-**Idempotency window.** A stated duration within which a repeated call carrying the same identifying key must be treated as a single operation rather than executed twice, and which every implementation of a port must honor at least as generously as the port's own contract states it must.
 
 **MAJOR / MINOR / PATCH.** The three levels of a specification's semantic version: MAJOR for a broken guarantee, MINOR for a backward-compatible addition, PATCH for a clarification with no semantic change — classified by whether a conforming caller could break, never by whether the diff merely looks additive.
 
@@ -184,27 +187,25 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Port.** An abstract interface a domain layer defines and depends on, implemented by one or more concrete adapters it never names directly.
 
-**Regeneration.** Synthesizing a module's implementation afresh from its current specification, the normal response to a specification change, rather than hand-editing the previous generated output.
-
-**Reverse-drift procedure.** The four-step repair Chapter 12 prescribes for a production hotfix: record the divergence, read the hand-written fix as evidence of a missing clause, add the clause through normal review, and regenerate so the fix survives every future regeneration instead of being silently overwritten by the next one.
-
-**Role split.** Dividing spec review, test synthesis, and implementation across separate agent contexts with separate authority, so an implementer can never quietly narrow the tests it must satisfy to whatever it was about to generate anyway.
-
-**Stop condition.** One of the situations — a semantic gap, a contradiction between specifications, an untestable clause, an unlocalized gate failure — in which a spec-driven agent's correct behavior is to halt and report precisely what it does not know, rather than guess a plausible answer and proceed as though the gap had never existed.
-
 **Postcondition.** What an operation guarantees on return, stated as an exact relation between the state before and after.
 
 **Precondition.** An obligation on the caller; a condition the operation is entitled to assume and is not responsible for checking.
 
 **Property-based testing.** Testing a universally quantified property against a search-generated space of inputs, rather than a hand-picked set of examples.
 
+**Regeneration.** Synthesizing a module's implementation afresh from its current specification, the normal response to a specification change, rather than hand-editing the previous generated output.
+
+**Reverse-drift procedure.** The four-step repair Chapter 12 prescribes for a production hotfix: record the divergence as a `Divergence:` trailer on the hotfix commit, read the hand-written fix as evidence of a missing clause, add the clause through normal review, and regenerate so the fix survives every future regeneration instead of being silently overwritten by the next one.
+
 **Reverse spec.** A specification drafted by reading existing, undocumented code and describing its actual behavior, as the first phase of reverse-specifying a legacy system.
 
-**RFC 2119 / RFC 8174.** The IETF standards defining the uppercase modal vocabulary — MUST, SHOULD, MAY, and their negations — this book's normative statements use.
+**RFC 2119 / RFC 8174.** The two IETF documents, together known as BCP 14, defining the uppercase modal vocabulary — MUST, SHOULD, MAY, and their negations — this book's normative statements use.
+
+**Role split.** Dividing spec review, test synthesis, and implementation across separate agent contexts with separate authority, so an implementer can never quietly narrow the tests it must satisfy to whatever it was about to generate anyway.
 
 **Schema.** A JSON Schema, written to the 2020-12 specification with `additionalProperties: false`, stating a data contract's shape exhaustively.
 
-**Semantic gap.** A task that requires a decision the specification never makes anywhere, and the most common of the four stop conditions an agent actually encounters in ordinary day-to-day work.
+**Semantic gap.** A task that requires a decision the specification never makes anywhere, and the clearest of the four stop conditions Chapter 11 names for an agent's ordinary day-to-day work.
 
 **SOLID for Specifications.** The five principles of Chapter 8 — Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion — restated for specification documents rather than classes.
 
@@ -212,23 +213,25 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Spec drift.** The condition where a specification and its implementation have diverged and nothing has recorded that they have.
 
-**Spec ID.** An identifier of the form `SPEC-<DOMAIN>-<NNN>`, permanent, never reassigned, and never reused after deprecation.
-
 **Spec-Driven Development (SDD).** The method in which a human-authored specification determines both a derived test suite and a synthesized implementation, as independent siblings, rather than one being derived from the other.
 
-**Spec smell.** A recurring, named pattern in a specification correlated with future failure, cataloged in Chapter 13.
+**Spec ID.** An identifier of the form `SPEC-<DOMAIN>-<NNN>`, permanent, never reassigned, and never reused after deprecation.
 
 **Spec refactoring.** A named, repeatable procedure — Motivation, Mechanics, Example — for curing one spec smell, cataloged in Chapter 14.
 
+**Spec smell.** A recurring, named pattern in a specification correlated with future failure, cataloged in Chapter 13.
+
 **State machine.** A finite set of states and the guarded transitions between them, expressed as a table or a diagram rather than conditional prose.
 
-**Status lifecycle.** The four values a specification's `status` field moves through in order: draft, review, active, deprecated.
+**Status lifecycle.** The four values a specification's `status` field moves through in order: draft, review, active, deprecated, with a rejected review returning to draft and a revival returning from deprecated to review.
+
+**Stop condition.** One of the situations — a semantic gap, a contradiction between specifications, an untestable clause, an unlocalized gate failure — in which a spec-driven agent's correct behavior is to halt and report precisely what it does not know, rather than guess a plausible answer and proceed as though the gap had never existed.
 
 **Substitution rule.** An implementation may accept more than its contract requires and guarantee more than its contract promises, but never less of either.
 
 **The Three Gates.** The deterministic validation sequence: syntactic lint, strict type check, contract tests.
 
-**The 300-Line Rule.** An atomic specification never exceeds three hundred lines of Markdown.
+**The 300-Line Rule.** An atomic specification never exceeds three hundred lines of Markdown, a hard limit sized for an agent's attention, a human reviewer's, and the cost of regenerating from it.
 
 **Traceability tag.** A machine-readable annotation, such as `@implements_spec`, joining a function to the specification clause it implements.
 

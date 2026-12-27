@@ -120,7 +120,7 @@ Word targets are the midpoint of the 3,500–5,500 range unless noted. Source co
 - 11.1 The constrained loop: Init, Plan, Execute, Validate; the Delta as the only feedback.
 - 11.2 Context budgeting: what goes in, what stays out (table).
 - 11.3 Repository layout for context files (tree from draft).
-- 11.4 Anatomy of an agent instruction file (full English example of the draft's CLAUDE.md-style file).
+- 11.4 Anatomy of an agent instruction file (full English example of an agent instruction file such as `AGENTS.md`).
 - 11.5 Stop conditions: when the agent must halt and ask (semantic gaps).
 - 11.6 Splitting roles: spec reviewer, test synthesizer, implementer.
 - Key Takeaways.

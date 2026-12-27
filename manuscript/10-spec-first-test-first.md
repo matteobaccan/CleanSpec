@@ -20,35 +20,52 @@ An invariant becomes a property test, and this is the case the discount scenario
 
 Chapter 3 named the problem with example-based tests directly: three assertions do not establish a property that must hold for every reachable state, and a generator that has learned to make tests pass will cheerfully satisfy three examples without implementing the rule those examples were supposed to illustrate — which is precisely what the hardcoded branch in this chapter's opening scenario did.
 
-The fix is to stop writing examples and start writing the property itself, stated as a universal claim over a whole space of inputs, and to let a tool generate the inputs rather than a human hand-picking three that happen to look representative. For the discount rule underlying the opening scenario's cart, the two properties that matter are that a discount never exceeds the subtotal it is applied to, and that a final price is never negative:
+The fix is to stop writing examples and start writing the property itself, stated as a universal claim over a whole space of inputs, and to let a tool generate the inputs rather than a human hand-picking three that happen to look representative. For the discount rule underlying the opening scenario's cart, three properties matter: a final price never exceeds the subtotal, a final price is never negative, and — the one that pins the rule itself — each promo code, in order, removes exactly its rate's share of the running total, rounded down to the cent:
 
-$$\forall x \in \text{Cart}, \quad \text{Subtotal}(x) - \text{Discount}(x) \le \text{Subtotal}(x)$$
+$$\forall x \in \text{Cart}, \quad \text{FinalPrice}(x) \le \text{Subtotal}(x)$$
 $$\forall x \in \text{Cart}, \quad \text{FinalPrice}(x) \ge 0$$
+$$p_0 = \text{Subtotal}(x), \quad p_i = p_{i-1} - \lfloor p_{i-1} \cdot r_i \rfloor, \quad \text{FinalPrice}(x) = p_k$$
 
-In words: for every possible cart, applying its discount can only lower the total, never raise it, and the total after discount never goes below zero — two sentences that, unlike the single ninety-dollar example, are true across the entire space of carts and discounts Meridian's promo engine could ever see. Hypothesis, a property-based testing library for Python, takes a property stated this way and generates hundreds of cart configurations automatically, searching specifically for the counterexample that would falsify it.
+In words: for every possible cart, applying its discounts can only lower the total, never raise it; the total never goes below zero; and a cart carrying codes with rates $r_1$ through $r_k$ ends at the price reached by applying each code in turn to what the previous one left. The first two are bounds and the third is the rule — three sentences that, unlike the single ninety-dollar example, are true across the entire space of carts and discounts Meridian's promo engine could ever see. Hypothesis, a property-based testing library for Python, takes a property stated this way and generates a hundred cart configurations per run by default, searching specifically for the counterexample that would falsify it.
 
 ```python
 from hypothesis import given, strategies as st
 
-@given(st.lists(st.integers(min_value=1, max_value=10_000), min_size=1))
-def test_discounted_total_never_exceeds_subtotal_or_drops_below_zero(item_prices):
-    cart = build_cart(item_prices)
-    result = apply_discount_rule(cart)
-    assert result.final_price_cents <= result.subtotal_cents
-    assert result.final_price_cents >= 0
+prices = st.lists(st.integers(min_value=1, max_value=10_000), min_size=1)
+rates_bps = st.lists(st.integers(min_value=0, max_value=10_000), max_size=3)
+
+@given(prices, rates_bps)
+def test_discount_rule_holds_for_every_cart(
+    item_prices: list[int], codes_bps: list[int]
+) -> None:
+    result = apply_discount_rule(build_cart(item_prices, codes_bps))
+    subtotal = sum(item_prices)
+    expected = subtotal
+    for rate_bps in codes_bps:
+        expected -= expected * rate_bps // 10_000
+    assert result.subtotal_cents == subtotal
+    assert 0 <= result.final_price_cents <= subtotal
+    assert result.final_price_cents == expected
 ```
 
-Run this against the hardcoded branch from the opening scenario and it fails almost immediately, because Hypothesis will construct a cart the special case never anticipated — say, a subtotal of forty-seven dollars — and the hardcoded path either falls through to undefined behavior or exposes exactly the stacking bug a single example test had no way to see. That failure is the entire value of the technique: a property-based test cannot be satisfied by memorizing the answer to one question, because it does not ask one question. It asks the same question of every input a search strategy can construct, which is what makes it, in this book's terms, the anti-hallucination guarantee — the one test format a generator cannot pass by pattern-matching its way to a plausible-looking special case.
+Rates are generated in basis points, so ten percent is `1_000` and the arithmetic stays in integers.
+
+Run this against the function from the opening scenario and it fails within the first handful of generated carts. The hardcoded branch answers one input; Hypothesis constructs the others — say, a forty-seven-dollar subtotal carrying two stacked codes — and the general path beneath the special case has to produce the rule's exact answer for each of them, which the stacking bug guarantees it does not. Notice which assertion does the work. The two bounds alone are satisfied by a function that returns zero for every cart; it is the equality, the rule itself restated as a universal claim, that a memorized answer cannot satisfy. That failure is the entire value of the technique: a property-based test cannot be satisfied by memorizing the answer to one question, because it does not ask one question. It asks the same question of every input a search strategy can construct, which is what makes it, in this book's terms, the anti-hallucination guarantee — the one test format a generator cannot pass by pattern-matching its way to a plausible-looking special case.
 
 TypeScript teams get the identical guarantee from fast-check, generating the same kind of adversarial input against the same property:
 
 ```typescript
 import fc from "fast-check";
 
+const prices = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1 });
+const codesBps = fc.array(fc.integer({ min: 0, max: 10_000 }), { maxLength: 3 });
+
 fc.assert(
-  fc.property(fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1 }), (itemPrices) => {
-    const result = applyDiscountRule(buildCart(itemPrices));
-    return result.finalPriceCents <= result.subtotalCents && result.finalPriceCents >= 0;
+  fc.property(prices, codesBps, (itemPrices, codes) => {
+    const result = applyDiscountRule(buildCart(itemPrices, codes));
+    const subtotal = itemPrices.reduce((a, b) => a + b, 0);
+    const expected = codes.reduce((p, bps) => p - Math.floor((p * bps) / 10_000), subtotal);
+    return result.subtotalCents === subtotal && result.finalPriceCents === expected;
   })
 );
 ```
@@ -61,9 +78,9 @@ It is worth being precise about what a property test does not do, because the te
 
 ## 10.3 Contract tests from the failure matrix
 
-A Failure Modes Matrix, from Chapter 7's Level 1 discipline, is a checklist as much as a specification, and the discipline is one test per row, no exceptions and no rows silently merged into a general "error handling" test that asserts something vague.
+A Failure Matrix, from Chapter 7's Level 1 discipline, is a checklist as much as a specification, and the discipline is one test per row, no exceptions and no rows silently merged into a general "error handling" test that asserts something vague.
 
-`SPEC-CORE-001`, Meridian's double-entry ledger specification that Chapter 15 develops in full, declares four rows in its Failure Modes Matrix:
+`SPEC-CORE-001`, Meridian's double-entry ledger specification that Chapter 15 develops in full, declares four rows in its Failure Matrix:
 
 | Condition | Domain Exception | System Action |
 | :--- | :--- | :--- |
@@ -78,31 +95,41 @@ The discipline scales the same way Chapter 3's clause-per-test rule did for prec
 
 ```python
 import pytest
-from meridian.ledger import Transaction, LedgerEntry, Money, post
+from meridian.ledger import (
+    CircularEntryError, Currency, CurrencyMismatchError,
+    InsufficientEntriesError, Money, UnbalancedTransactionError, post,
+)
 
-def test_unbalanced_transaction_error(draft_transaction_factory):
-    txn = draft_transaction_factory(debits=Money(cents=500), credits=Money(cents=400))
+USD, EUR = Currency.USD, Currency.EUR
+
+def test_unbalanced_transaction_error(draft_transaction_factory, balances):
+    txn = draft_transaction_factory(debits=Money(500, USD), credits=Money(400, USD))
+    before = balances.snapshot()
     with pytest.raises(UnbalancedTransactionError):
         post(txn)
     assert txn.status == "REJECTED"
+    assert balances.snapshot() == before
 
-def test_currency_mismatch_error(draft_transaction_factory):
-    txn = draft_transaction_factory(currencies=["USD", "EUR"])
+def test_currency_mismatch_error(draft_transaction_factory, audit_log):
+    txn = draft_transaction_factory(currencies=[USD, EUR])
     with pytest.raises(CurrencyMismatchError):
         post(txn)
+    assert audit_log.last().transaction_id == txn.transaction_id
 
 def test_insufficient_entries_error(draft_transaction_factory):
     txn = draft_transaction_factory(entry_count=1)
     with pytest.raises(InsufficientEntriesError):
         post(txn)
+    assert txn.status == "REJECTED"
 
 def test_circular_entry_error(draft_transaction_factory):
     txn = draft_transaction_factory(source_account="ACC-1", dest_account="ACC-1")
     with pytest.raises(CircularEntryError):
         post(txn)
+    assert txn.status == "REJECTED"
 ```
 
-Each test constructs exactly the condition its row names and nothing more, which is what keeps the suite legible as a mirror of the matrix rather than a general-purpose stress test somebody has to reverse-engineer the intent of. A reviewer checking this suite against `SPEC-CORE-001`'s Failure Matrix does not read the test bodies closely; they check that four rows exist and four tests exist, with names that pair off one to one, and the review is finished in the time it takes to count.
+Each test constructs exactly the condition its row names and asserts the system action that row states, nothing more — the factory, the balance snapshot, and the audit log are fixtures in the suite's `conftest.py` — which is what keeps the suite legible as a mirror of the matrix rather than a general-purpose stress test somebody has to reverse-engineer the intent of. A reviewer checking this suite against `SPEC-CORE-001`'s Failure Matrix does not read the test bodies closely; they check that four rows exist and four tests exist, with names that pair off one to one, and the review is finished in the time it takes to count.
 
 ## 10.4 The Three Gates
 
@@ -138,7 +165,7 @@ Nothing in the pipeline has an opinion, which is the property Chapter 4 already 
 
 The opening scenario's failure had a second cause beyond the weak test: the human wrote the test, by hand, before the specification existed in a form the agent could derive anything from, which put the test and the specification in the wrong order relative to each other. Chapter 4's pipeline already fixed the order for tests and code — siblings, both derived from one document, neither derived from the other — and this section states what that means for an agent's actual sequence of work.
 
-The agent's first deliverable, given a specification, is not the implementation. It is the derived test suite: contract tests transcribed from the Failure Matrix per 10.3, boundary tests transcribed from the Data Model, and property tests transcribed from the Invariants section per 10.2. A human reviews that suite against the specification before any implementation exists, checking coverage the way 10.6 defines it, which catches a missing test requirement while it is still cheap to add — a comment on a test file, not a diff against working code nobody wants to touch. Only once the suite is reviewed and accepted does the agent write the implementation, against a suite it did not choose the shape of and cannot quietly narrow to fit whatever it was about to generate anyway.
+The agent's first deliverable, given a specification, is not the implementation. It is the derived test suite: contract tests transcribed from the Failure Matrix per 10.3, one test per State Rules row and per `P-`, `Q-`, and `N-` clause, boundary tests transcribed from the Data Model, and property tests transcribed from the Invariants section per 10.2. A person reviews that suite against the specification in the pull request, before any implementation exists and before the pair of commits Chapter 12 describes can merge, checking coverage the way 10.6 defines it, which catches a missing test requirement while it is still cheap to add — a comment on a test file, not a diff against working code nobody wants to touch. Only once the suite is reviewed and accepted does the agent write the implementation, against a suite it did not choose the shape of and cannot quietly narrow to fit whatever it was about to generate anyway, because once the suite is reviewed the implementing pass has no permission to modify it.
 
 The ordering also gives the agent a principled way to stop instead of guessing, which is the other half of the discipline. If deriving a test from the specification turns out to be impossible — the Invariants section states a rule with no way to construct a counterexample generator for it, or a Failure Matrix row names a condition the Data Model provides no way to trigger — that impossibility is not a testing problem to work around. It is a specification gap, surfaced at the one moment it is cheapest to fix: before any code exists that would have to be regenerated once the gap closes. Chapter 9's Open Questions section is where that gap gets recorded, and Chapter 11 turns "I could not derive a test for this clause" into one of the formal stop conditions an agent instruction file requires an agent to honor rather than paper over with an assumption.
 
@@ -146,7 +173,7 @@ The ordering also gives the agent a principled way to stop instead of guessing, 
 
 Line coverage answers a question nobody in this chapter's opening scenario needed answered: what fraction of the code's own text executed during the test run. The hardcoded branch that returned ninety dollars for exactly one input achieved effectively complete line coverage the moment its one test ran, because the branch that mattered — the general case, silently wrong for stacked discounts — was never the one under discussion. Line coverage measures whether the tests touched the code. It says nothing about whether the code satisfies the specification, which is the only question a Clean Spec discipline actually cares about.
 
-**Spec coverage** is the metric this book uses instead, and it is defined structurally rather than statistically: the fraction of a specification's numbered clauses — every `N-`, every `P-`, `Q-`, and `I-`, every Failure Matrix row, every decision-table row — that has at least one derived test exercising it. A hundred percent line-covered implementation with one Failure Matrix row untested is a specification with a hole in it and a code coverage dashboard insisting everything is fine. A hundred percent spec-covered implementation is a much stronger claim, because it is a claim about the document a human actually reviewed and agreed to, traced clause by clause to a test that would fail if that clause stopped being true.
+**Spec coverage** is the metric this book uses instead, and it is defined structurally rather than statistically: the fraction of a specification's numbered clauses — every `N-`, every `P-`, `Q-`, and `I-`, every Failure Matrix row, every State Rules row, whether it sits in a decision table or a state table — that has at least one derived test citing it. A hundred percent line-covered implementation with one Failure Matrix row untested is a specification with a hole in it and a code coverage dashboard insisting everything is fine. A hundred percent spec-covered implementation is a much stronger claim, because it is a claim about the document a human actually reviewed and agreed to, traced clause by clause to a test that would fail if that clause stopped being true.
 
 Computing spec coverage is mechanical for the same reason deriving the tests was: walk every numbered clause in the nine-section template, and check whether a test's name or its explicit annotation cites it. A specification linter — the same family of tool Chapter 12 develops for drift detection — can compute this ratio automatically and fail a build the moment a new clause lands with no corresponding test, which turns "did we test the whole spec" from a question a reviewer has to reconstruct by reading two documents side by side into a number CI reports on every pull request. The opening scenario's gap would have shown up here immediately: one clause, "the discount rule applies correctly to every cart," zero tests citing it, a spec-coverage report reading anything less than a hundred percent, and a build that never should have merged in the first place.
 
@@ -156,8 +183,8 @@ The two metrics are not opposed, and a team should keep both dashboards rather t
 
 - A single example test specifies one point, not a function, and a generator under no obligation to prefer the harder answer will satisfy that one point with a hardcoded special case exactly as readily as with a correct general rule.
 - Tests are derived mechanically from three parts of a specification: a decision-table row becomes a test case, a schema bound becomes a boundary test, and an invariant becomes a property test.
-- Property-based testing is the anti-hallucination guarantee because a property stated as a universal claim, searched by a tool like Hypothesis or fast-check, cannot be satisfied by memorizing the answer to one input the way an example-based test can.
-- A Failure Modes Matrix gets one contract test per row, named after the row's domain exception, so a red build points at one row of one specification rather than a stack trace someone has to interpret.
+- Property-based testing is the anti-hallucination guarantee because a property that states the rule itself as a universal claim, searched by a tool like Hypothesis or fast-check, cannot be satisfied by memorizing the answer to one input the way an example-based test can.
+- A Failure Matrix gets one contract test per row, named after the row's domain exception, so a red build points at one row of one specification rather than a stack trace someone has to interpret.
 - **The Three Gates** — syntactic lint, strict type check, contract tests — run in order from cheapest to most meaningful, and only the third can catch a behavioral violation that type-checks perfectly and still returns the wrong answer.
 - An agent's first deliverable from a specification is the derived test suite, reviewed by a human before any implementation exists, so a missing test requirement is caught while it is still a comment rather than a diff against working code.
 - A clause a test cannot be derived for is not a testing problem to improvise around; it is a specification gap that belongs in the Open Questions section and, per Chapter 11, is grounds for the agent to stop and ask.

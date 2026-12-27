@@ -35,6 +35,8 @@ So why not stop at TDD? Because a test suite is a poor source of truth, for two 
 
 There is a third reason, specific to this era. TDD assumed that the person writing the test and the person writing the code shared a mind. When the code is written by a nondeterministic compiler, as Chapter 1 named it, that assumption is gone. The tests no longer clarify the requirement to the author of the code, because the author of the code has no memory of yesterday and no access to the hallway. Everything the implementer needs to know must exist in the document, in a form that survives being read by a stranger. That is a specification, and it is why the inversion in this chapter is not optional.
 
+A word on the name, because it is used loosely. Teams that say they practice Spec-Driven Development sit somewhere on a spectrum with three recognizable positions. Spec-first means a specification is written before the code and then left behind once the code exists. Spec-anchored means the specification is kept and amended alongside the code for the life of the feature, while engineers still edit the code directly. Spec-as-source means the specification is the only artifact a human edits, and the code is regenerated from it. This book argues for the third position, and the Golden Rule in 4.3 is that position stated as a prohibition. The first two are real improvements over prompting, and both leave the code as the final authority, which is the condition this chapter exists to end. When I write SDD without qualification, I mean the strict end of the spectrum.
+
 Notice what SDD does not invert. It does not move work from humans to machines; it moves human work upstream. Under TDD, a team spends its thinking on how to make the code testable. Under SDD, it spends the same thinking on what must be true, and gets the testability as a consequence, because a numbered contract is already a test plan waiting to be transcribed.
 
 ## 4.2 The SDD pipeline
@@ -80,7 +82,7 @@ The left branch is mechanical transcription. A decision-table row becomes a test
 
 The right branch is the part people think of as the whole method, and it is the least interesting part. The agent reads the specification, plus whatever architectural context Chapter 11 decides it needs, and synthesizes an implementation. It is allowed to be creative about mechanism and not allowed to be creative about behavior. If it needs to make a behavioral decision to proceed, the correct move is to stop and ask, which is a stop condition rather than a failure.
 
-The convergence box is where the two branches meet, and the word that earns its place there is deterministic. Nothing in that box has an opinion. A linter, a strict type checker, and a contract suite either pass or fail, identically on every run, on every machine, for every reviewer. That is the property the rest of the pipeline lacks and depends on: a generator that samples from a distribution is made safe by a judge that does not. Chapter 10 formalizes this box as the Three Gates.
+The convergence box is where the two branches meet, and the word that earns its place there is deterministic. Nothing in that box has an opinion. A linter, a strict type checker, and a contract suite either pass or fail, identically on every run, on every machine, for every reviewer. Property tests draw random inputs, so CI pins their seed or runs them derandomized, and a failing input is saved as a fixed example; a gate that passes on one run and fails on the next is not a judge. That is the property the rest of the pipeline lacks and depends on: a generator that samples from a distribution is made safe by a judge that does not. Chapter 10 formalizes this box as the Three Gates.
 
 Failure takes the left exit, and the left exit is where the discipline is won or lost. The arrow does not point at the code. It points back at the top box, with a detour: you read the failure, you decide whether the specification said what you meant, and only then do you act. Sometimes the agent misread a clause that is in fact clear, and re-running is the whole fix. More often the failure is a sentence you never wrote, and the repair belongs upstream. What you may not do is reach into the generated code and adjust it until the gate goes green, and the reason is the subject of 4.3.
 
@@ -112,7 +114,7 @@ There is exactly one situation in which a human writes into generated code with 
 
 ## 4.4 Objections and answers
 
-I have made this argument to a lot of skeptical senior engineers, and the objections arrive in a reliable order. All four are reasonable, and three of them have answers that make the method stronger rather than weaker.
+Put this argument to a room of skeptical senior engineers and four objections arrive, usually in the same order. All four are reasonable, and three of them have answers that make the method stronger rather than weaker.
 
 ### What about production hotfixes?
 
@@ -120,13 +122,13 @@ This is the strongest objection and the one I concede most of. It is two in the 
 
 What the Golden Rule actually forbids is not the hotfix. It is leaving the hotfix as the end of the story. The patch creates a known, deliberate divergence, and a deliberate divergence needs an owner, a ticket, and a deadline. The repair runs backward through the pipeline: the hand-written fix is read as evidence of a missing clause, the clause is added to the specification, a test is derived from it, and the module is regenerated so that the temporary patch is reproduced by the generator rather than preserved by hand. That is the reverse-drift procedure of Chapter 12, and it is the only sanctioned path from hand-edited code back to a clean repository.
 
-Two rules keep this from becoming a loophole. The divergence is recorded where tooling can see it, not only in a person's memory, so that the conformance linter of Chapter 12 can fail the build if it is still open next week. And the deadline is short — days, not quarters. A hotfix that has outlived its repair ticket is no longer a hotfix; it is the beginning of a second source of truth.
+Two rules keep this from becoming a loophole. The divergence is recorded where tooling can see it, as a `Divergence:` trailer on the hotfix commit and not only in a person's memory, so that the conformance linter of Chapter 12 can fail the build if it is still open next week. And the deadline is short — days, not quarters. A hotfix that has outlived its repair ticket is no longer a hotfix; it is the beginning of a second source of truth.
 
 ### Regeneration is expensive
 
 Often this objection means wall-clock time, and sometimes it means money. Both are worth taking seriously, and both are usually mis-measured.
 
-The first answer is that you should not be regenerating the whole system. If a change to one module forces you to regenerate six, the problem is not the method; it is that your specifications do not have boundaries, and Chapter 8 is entirely about giving them boundaries. A well-factored specification set regenerates one module, runs that module's gates, and leaves the rest of the repository untouched. The 300-line rule of thumb that Chapter 9 defends exists partly for this reason.
+The first answer is that you should not be regenerating the whole system. If a change to one module forces you to regenerate six, the problem is not the method; it is that your specifications do not have boundaries, and Chapter 8 is entirely about giving them boundaries. A well-factored specification set regenerates one module, runs that module's gates, and leaves the rest of the repository untouched. The 300-Line Rule that Chapter 9 defends exists partly for this reason.
 
 The second answer is about what you compare the cost against. Regeneration is expensive relative to a four-line hand edit and cheap relative to the bug that the hand edit causes in eleven weeks. Checkout's six weeks in the opening scenario were not slow because generation was slow. They were slow because every change required rediscovering an unwritten rule, which is the quadratic term from Chapter 1, and no amount of faster generation touches it.
 
@@ -154,12 +156,12 @@ If the specification is the source of truth, the repository has to say so in its
 
 ```
 meridian-checkout/
-├── CLAUDE.md                     hand-written: agent instruction file
+├── AGENTS.md                     hand-written: agent instruction file
 ├── specs/
 │   ├── architecture.md           hand-written: boundaries, dependency rule
 │   └── modules/
 │       └── promotions/
-│           ├── promo-code.md     hand-written: the normative document
+│           ├── <id>-promo-code.md       hand-written: the normative document
 │           └── promo-code.schema.json   hand-written: the data contract
 ├── tests/
 │   ├── contract/                 generated from specs/, reviewed by a human
@@ -168,11 +170,11 @@ meridian-checkout/
     └── promotions/               generated: never hand-edited
 ```
 
-Three categories, and the boundaries between them are the point. `specs/` and the agent instruction file are hand-written, and they are the only things in the repository that are. Everything under `tests/` is generated from `specs/` and then read by a person, which is a middle category I insist on: machines transcribe tests well and omit clauses silently, so a human checks coverage of the document rather than coverage of the lines. Everything under `src/` is generated and nobody touches it, which is what the Golden Rule means when you express it as a file permission rather than as a sentence in a book.
+Three categories, and the boundaries between them are the point. The `<id>` in the specification's filename is its permanent identifier, under the `<id>-<slug>.md` convention Chapter 9 fixes. `specs/` and the agent instruction file are hand-written, and they are the only things in the repository that are. Everything under `tests/` is generated from `specs/` and then read by a person, which is a middle category I insist on: machines transcribe tests well and omit clauses silently, so a human checks coverage of the document rather than coverage of the lines. Everything under `src/` is generated and nobody touches it, which is what the Golden Rule means when you express it as a file permission rather than as a sentence in a book.
 
 Two conventions make the boundary enforceable instead of aspirational. Generated files carry a header naming the specification and section they implement, which Chapter 12 develops into the traceability tags a conformance linter reads. And `src/` is regenerable from `specs/` at any commit: if you cannot delete a module and get it back, something is in there that was never written down, and finding out on an ordinary Tuesday is much better than finding out during an incident.
 
-The agent instruction file deserves a word, since it is hand-written but is not a specification. An agent instruction file such as CLAUDE.md carries the standing rules of the repository — the gates that must pass, the directories that may be written, the stop conditions that require asking a human. It describes how work is done here; the documents under `specs/` describe what must be true. Chapter 11 writes one out in full.
+The agent instruction file deserves a word, since it is hand-written but is not a specification. An agent instruction file such as `AGENTS.md` carries the standing rules of the repository — the gates that must pass, the directories that may be written, the stop conditions that require asking a human. It describes how work is done here; the documents under `specs/` describe what must be true. Chapter 11 writes one out in full.
 
 What is absent from the tree matters as much as what is in it. There is no directory of prompts, because a prompt is an input to a generator and a specification is an artifact, and the day you start versioning prompts you have two documents competing to be authoritative. There are no design notes that restate the specification in friendlier language, for the same reason. One document per module, addressable by section, is the whole discipline.
 

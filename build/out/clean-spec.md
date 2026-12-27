@@ -108,7 +108,7 @@ The table below lists four transitions, what each one automated, and which artif
 | Procedural to managed object-oriented languages (Java, C#, Python) | Memory lifecycle, bounds and type checking, dispatch tables | Class and interface definitions |
 | Traditional programming to spec-driven agentic engineering | Translating intent into syntax: writing the statements themselves | The specification: contracts, invariants, failure modes |
 
-Read the third column downward and you see the real story. Every leap moved the artifact that engineers author up one level, and every leap turned the previous artifact into something you can still read but no longer write. I can read the assembly a compiler emits. I have read it to chase a performance problem, and I expect to read it again. I have not authored a line of it in twenty years, and nobody on my teams checks it into version control.
+Read the third column downward and you see the real story. Every leap moved the artifact that engineers author up one level, and every leap turned the previous artifact into something you can still read but no longer write. You can still read the assembly a compiler emits, and you do when you chase a performance problem. Almost nobody authors it any more, and no team I know of checks it into version control.
 
 Each of these transitions also arrived with the same objection, and the objection was never silly. Assembly programmers pointed out, correctly, that early compilers produced worse code than a careful human. Procedural programmers pointed out, correctly, that garbage collection introduced pauses they could not control. In both cases the critics were right about the immediate quality and wrong about the trajectory. The automated layer improved, the cost of not using it grew, and the argument ended not because anyone won it but because the generation that cared had moved on to harder problems.
 
@@ -185,7 +185,7 @@ I should be honest about the notation. These are shapes, not measurements, and I
 
 If synthesizing code is a commodity, engineering value moves upstream into four activities: clarifying what is required, modeling the domain and its invariants, enumerating what can go wrong, and fixing the contracts at interface boundaries. None of those produce code. All of them produce a document, and that document is now the expensive thing in the pipeline.
 
-Those four deserve a second look, because they are not a list of phases and they are not equally familiar. Clarifying requirements is the one everybody claims to do and almost nobody finishes, since a requirement is only clear when a reasonable reader cannot produce two behaviors from it. Modeling invariants means writing the sentences that must be true before, during, and after every operation, which is the skill Chapter 3 borrows from Hoare logic. Enumerating failures means listing what goes wrong and what the system owes the caller in each case, before you have written the path where nothing goes wrong. Fixing contracts at boundaries means deciding what each side of an interface may assume, which is the part that survives longest and gets written down least.
+Those four deserve a second look, because they are not a list of phases and they are not equally familiar. Clarifying requirements is the one everybody claims to do and almost nobody finishes, since a requirement is only clear when a reasonable reader cannot produce two behaviors from it. Modeling invariants means writing the sentences that must be true before and after every operation, whenever anyone can observe the system, which is the skill Chapter 3 borrows from Hoare logic. Enumerating failures means listing what goes wrong and what the system owes the caller in each case, before you have written the path where nothing goes wrong. Fixing contracts at boundaries means deciding what each side of an interface may assume, which is the part that survives longest and gets written down least.
 
 I call the property that document has **positive cognitive return**. An artifact has positive cognitive return when the thinking you invest in it keeps paying after the occasion that prompted it, and keeps paying to readers who were not in the room. The test is simple: a year from now, does this artifact still answer questions, or does it only record answers that have since been overwritten? Most of what a software team produces fails that test, and it is worth walking the inventory.
 
@@ -249,7 +249,7 @@ Written out, the quantity it computes for each step is this conditional probabil
 
 $$P(T_n \mid T_1, T_2, \dots, T_{n-1})$$
 
-In words: the model picks each next token based on everything before it. There is no separate planning phase, no internal representation of your intent that it consults and then renders into code. There is a running prefix — your specification, the files it has been shown, and whatever it has already written — and a repeated bet about what comes next.
+In words: the model picks each next token based on everything before it. Whatever planning a language model does, it does inside that same process: a reasoning pass that drafts a plan before the code is more tokens appended to the same prefix, not a separate record of your intent that the code is later checked against. There is a running prefix — your specification, the files it has been shown, and whatever it has already written — and a repeated bet about what comes next.
 
 Two consequences follow immediately, and both are practical rather than philosophical.
 
@@ -279,7 +279,7 @@ $$T = \langle S, D, A \rangle \quad \text{with } S \neq D,\; A \in \mathbb{N}^{+
 
 Read that as: a transfer consists of a source, a destination, and an amount; the source and destination differ; the amount is a positive whole number; and the operation changes the source balance by minus the amount and the destination balance by plus the amount, exactly. The symbols earn their place here because the relationship between the two balance changes is precisely what English sentences blur. "Debits the source and credits the destination" does not say the two magnitudes are equal; the formula does.
 
-What did those five sentences and one line of notation actually do to the output space? They eliminated float amounts, because the type is stated. They eliminated the self-transfer that neither run in the scenario caught, because inequality is stated. They eliminated fee deductions, rounding adjustments, and partial transfers, because the balance deltas are stated as exact and equal. They eliminated the lost-update interleaving, because the isolation level is named rather than left to a connection default. They eliminated double-spending under retry, because idempotency is specified with a concrete key type instead of being implied by the word "safely".
+What did those six sentences and one line of notation actually do to the output space? They eliminated float amounts, because the type is stated. They eliminated the self-transfer that neither run in the scenario caught, because inequality is stated. They eliminated fee deductions, rounding adjustments, and partial transfers, because the balance deltas are stated as exact and equal. They eliminated the lost-update interleaving, because the isolation level is named rather than left to a connection default. They eliminated double-spending under retry, because idempotency is specified with a concrete key type instead of being implied by the word "safely".
 
 Each of those eliminations removes a family of programs that the vague version permitted. That is what specification does mechanically: not persuasion, but subtraction. And note that the dense version is barely longer than a careful paragraph of prose. Precision is cheap in tokens; it is expensive only in thought, which is the point Chapter 1 made about where engineering value moved.
 
@@ -313,7 +313,7 @@ The natural reaction to everything so far is to write more. That reaction is hal
 
 Three distinct effects work against length. The first is the hard limit: the context window. Everything the generator can condition on — your specification, the source files it was given, its own prior output, the tool results — must fit in a finite budget of tokens. Exceed it and something is dropped or summarized, and you do not choose what. A specification that is too long to fit alongside the code it governs is not a thorough specification; it is a specification that will be partially read.
 
-The second effect appears well before the limit. As the input grows, attention to material in the middle of it degrades measurably, an effect usually called **lost in the middle**. Constraints at the very beginning and the very end of a long input carry more weight than identical constraints buried at forty percent of its length. I treat this as a layout constraint on my documents, not as a curiosity. If a rule is critical, it belongs somewhere the geometry favors, and it may belong in two places. Chapter 8 turns the same observation into a structural principle about giving each agent only the slice of specification its task requires.
+The second effect appears well before the limit. As the input grows, attention to material in the middle of it degrades measurably, an effect usually called **lost in the middle**. Constraints at the very beginning and the very end of a long input carry more weight than identical constraints buried at forty percent of its length. Each generation of language models narrows the effect and none has removed it, so I do not plan around it disappearing. I treat this as a layout constraint on my documents, not as a curiosity. If a rule is critical, it belongs somewhere the geometry favors, and it may belong in two places. Chapter 8 turns the same observation into a structural principle about giving each agent only the slice of specification its task requires.
 
 The third effect is the one that does real damage, and it is **context poisoning**. Once irrelevant, outdated, or contradictory material is in the context, it conditions every subsequent token. A superseded requirement that nobody deleted does not sit quietly; it competes with the current one. A pasted snippet of a rejected design competes with the accepted design. An obsolete example of a response shape will be reproduced faithfully, because examples are the strongest signal a generator receives, stronger than the prose around them telling it not to. Picture a stale code block in an appendix that drives three rounds of wrong generation while everyone argues about the prompt; the document says one thing and the example says another, and the example wins every time.
 
@@ -376,7 +376,7 @@ These are the edits I make mechanically, in this order, when I tighten a specifi
 
 Applied together, these six rules typically cut a specification's length by a third to a half while increasing the number of constraints it states. That combination is the whole point: you are not writing less, you are spending fewer tokens on things that do not eliminate programs. Chapter 5 explains why natural language fails at this job in the first place, and Chapter 6 gives you the mixed grammar — Markdown, schemas, diagrams, tables — that makes high density practical to write and pleasant to read.
 
-The engineer in the opening scenario did not need a longer prompt. They needed eight lines. Two runs of eight lines would still have produced two different programs, because sampling is sampling, and Chapter 1 already promised you that a specification narrows the output space without collapsing it to a point. But both programs would have used integer minor units, both would have rejected the self-transfer, and both would have been checkable against the same document. That is the difference between a nondeterministic compiler you have constrained and one you have merely addressed politely.
+The engineer in the opening scenario did not need a longer prompt. They needed seven lines. Two runs of seven lines would still have produced two different programs, because sampling is sampling, and Chapter 1 already promised you that a specification narrows the output space without collapsing it to a point. But both programs would have used integer minor units, both would have rejected the self-transfer, and both would have been checkable against the same document. That is the difference between a nondeterministic compiler you have constrained and one you have merely addressed politely.
 
 ## Key Takeaways
 
@@ -385,7 +385,7 @@ The engineer in the opening scenario did not need a longer prompt. They needed e
 - Vague words such as "carefully" and "safely" eliminate nothing from the output space, because no test can fail on account of them.
 - Whatever your specification leaves unstated is filled with the statistically popular choice in public code, which means float money, swallowed exceptions, default isolation, and retries without idempotency keys.
 - Effectiveness does not grow with length: the context window is finite, attention degrades for material in the middle of a long input, and irrelevant or contradictory material poisons every token that follows.
-- **Constraint Density** is formal constraints divided by total tokens, and a Clean Spec maximizes it; a 40-word rewrite stating nine constraints beats a 120-word paragraph stating none.
+- **Constraint Density** is formal constraints divided by total tokens, and a Clean Spec maximizes it; a 45-word rewrite stating nine constraints beats a 120-word paragraph stating none.
 - The six rules that raise density are to delete pleasantries, state one fact per line, prefer tables to paragraphs, name every type, number every rule, and place the most important constraints first and last.
 - Deleting text can improve a specification on its own, because length is a cost and only checkable constraints are the good.
 
@@ -408,7 +408,7 @@ In 1969 Tony Hoare published a notation for saying precisely what a piece of cod
 
 $$\{P\}\; C \;\{Q\}$$
 
-In words: if the condition $P$ holds before the code $C$ runs, then the condition $Q$ holds after it finishes. $P$ is the **precondition**, the state of the world the code is entitled to assume. $C$ is the **command**, the operation itself, which in our setting is the unit of code the agent synthesizes. $Q$ is the **postcondition**, the state of the world the code guarantees on exit. To those three I add a fourth element that Hoare logic treats separately and that specification work cannot do without: the **invariant** $I$, a condition that is true before, during, and after every operation in the system.
+In words: if the condition $P$ holds before the code $C$ runs, then the condition $Q$ holds after it finishes. $P$ is the **precondition**, the state of the world the code is entitled to assume. $C$ is the **command**, the operation itself, which in our setting is the unit of code the agent synthesizes. $Q$ is the **postcondition**, the state of the world the code guarantees on exit. To those three I add a fourth element that Hoare logic treats separately and that specification work cannot do without: the **invariant** $I$, a condition that is true before and after every operation in the system, at every moment an outside observer could look.
 
 That is the whole apparatus. No proof calculus, no weakest-precondition arithmetic, no theorem prover. I am not asking you to verify programs mechanically; I am asking you to use a three-part shape as the unit of thought when you write down what an operation must do. The shape matters because it forces three separate questions that prose lets you blur into one.
 
@@ -420,9 +420,9 @@ Chapter 2 closed its rewrite of the transfer requirement by admitting that the r
 
 ## 3.2 Preconditions: what the caller promises
 
-A precondition is an obligation on the caller. It is not a defensive check and it is not input validation in the ordinary sense; it is a statement of the circumstances under which the operation is defined at all. If the caller violates a precondition, the operation's guarantees simply do not apply, and the contract says nothing about what happens next.
+A precondition is an obligation on the caller. It is not a defensive check and it is not input validation in the ordinary sense; it is a statement of the circumstances under which the operation is defined at all. If the caller violates a precondition, the operation's guarantees simply do not apply. The caller is owed nothing except a refusal: the operation rejects the call instead of absorbing it, and no postcondition holds.
 
-For `withdraw`, two obligations are genuine preconditions. The amount must be positive, expressed as `amount.cents > 0`, which rules out zero-value and negative withdrawals, the second being a deposit wearing a disguise. And the account must exist and be in the `ACTIVE` state, which rules out withdrawals against closed, frozen, and imaginary accounts. Write those down and a whole family of implementations disappears from the output space: every version that accepts a negative amount and quietly credits the account, every version that creates a row when the identifier is unknown.
+For `withdraw`, two obligations are genuine preconditions. The amount must be positive, expressed as `amount.cents > 0`, which rules out zero-value and negative withdrawals, the second being a deposit wearing a disguise. And the account must exist and be in the `ACTIVE` state, which rules out withdrawals against closed, frozen, and imaginary accounts. Write those down and a whole family of implementations disappears from the output space: every version that accepts a negative amount and quietly credits the account, every version that creates a row when the identifier is unknown. Account status is shared state too, strictly speaking. I keep it as a precondition because a status change is a rare administrative act rather than a race every caller runs on every call, and because Chapter 7's decision table still gives the rejection a row of its own.
 
 Now the question that separates people who have written contracts from people who have read about them. Is "the balance is at least the amount" a precondition?
 
@@ -485,11 +485,11 @@ Here is the shape I use for every operation contract in this book, applied to th
 - `INSUFFICIENT_FUNDS` when `balance < amount`.
 - `DAILY_LIMIT_EXCEEDED` when the sum of amounts already withdrawn from `account_id` in the current UTC day plus `amount` exceeds the account's daily limit.
 
-That is the entire contract: six clauses and two error codes, well under a hundred words. Several things about its form are deliberate.
+That is the entire contract: five clauses and two error codes, well under a hundred words. Several things about its form are deliberate.
 
 The four headings are fixed and always present, in that order. A contract with no `Errors` section is not a contract with no errors; it is a contract whose author did not think about errors, and the distinction is invisible unless the heading is mandatory. I would rather see `Errors: none` than silence.
 
-Every clause is numbered, with `P-` for preconditions, `Q-` for postconditions, and `I-` for invariants. Chapter 9 fixes that convention for the whole manuscript, and the reason is traceability in both directions. A test can be named after `Q-2`, a review comment can object to `P-2` specifically, a commit message can say which clause it implements, and a failure report can name the clause that broke. Unnumbered rules cannot be cited, and uncitable rules cannot be traced.
+Every clause is numbered, with `P-` for preconditions, `Q-` for postconditions, and `I-` for invariants. Chapter 9 fixes that convention for the whole book, and the reason is traceability in both directions. A test can be named after `Q-2`, a review comment can object to `P-2` specifically, a commit message can say which clause it implements, and a failure report can name the clause that broke. Unnumbered rules cannot be cited, and uncitable rules cannot be traced.
 
 The clauses are written in code where code is precise and in English where English is precise. `amount.cents > 0` is better than a sentence about positive amounts because it names the representation: cents, an integer, not a float. "The account identified by `account_id` exists and is `ACTIVE`" is better as prose because the condition is about lifecycle state, and the uppercase `ACTIVE` ties it to an enumerated value elsewhere in the specification. Mixing the two registers inside one block is not inconsistency; it is using each where it subtracts more from the output space.
 
@@ -560,7 +560,7 @@ I call the result structural instability, because "bug" understates it in a spec
 
 This also explains why the conversational fix fails. Typing "don't let the balance go negative" into a session supplies the missing invariant to exactly one generation. It does not put the clause where the next agent will read it, where a reviewer can object to it, or where a test can be derived from it. Chapter 1 made the general form of that argument about artifacts with positive cognitive return; the specific form here is that a sentence in a chat log is a contract with a lifetime of one request.
 
-The cost is asymmetric in your favor, which is the encouraging part of this chapter. The contract in 3.5 took six clauses and under a hundred words. Finding the negative balance in the scenario took two engineers half a day in the wrong subsystem, and that was the cheap outcome, the one where an integration suite caught it before a customer did. Writing a contract is among the highest-return uses of fifteen minutes available to a working engineer, and unlike most things that claim that, the arithmetic is easy to check.
+The cost is asymmetric in your favor, which is the encouraging part of this chapter. The contract in 3.5 took five clauses and under a hundred words. Finding the negative balance in the scenario took two engineers half a day in the wrong subsystem, and that was the cheap outcome, the one where an integration suite caught it before a customer did. Writing a contract is among the highest-return uses of fifteen minutes available to a working engineer, and unlike most things that claim that, the arithmetic is easy to check.
 
 So the discipline is small and mechanical. Before you describe an operation to an agent, answer three questions in writing: what must be true for this call to be legitimate, what do I guarantee when it returns, and what must never be false no matter what anyone calls. Number the answers. Name the errors. Then let the generator write the code, and let the clauses write the tests. Chapter 4 puts that loop in its proper order and gives it a rule strong enough to argue with.
 
@@ -613,6 +613,8 @@ So why not stop at TDD? Because a test suite is a poor source of truth, for two 
 
 There is a third reason, specific to this era. TDD assumed that the person writing the test and the person writing the code shared a mind. When the code is written by a nondeterministic compiler, as Chapter 1 named it, that assumption is gone. The tests no longer clarify the requirement to the author of the code, because the author of the code has no memory of yesterday and no access to the hallway. Everything the implementer needs to know must exist in the document, in a form that survives being read by a stranger. That is a specification, and it is why the inversion in this chapter is not optional.
 
+A word on the name, because it is used loosely. Teams that say they practice Spec-Driven Development sit somewhere on a spectrum with three recognizable positions. Spec-first means a specification is written before the code and then left behind once the code exists. Spec-anchored means the specification is kept and amended alongside the code for the life of the feature, while engineers still edit the code directly. Spec-as-source means the specification is the only artifact a human edits, and the code is regenerated from it. This book argues for the third position, and the Golden Rule in 4.3 is that position stated as a prohibition. The first two are real improvements over prompting, and both leave the code as the final authority, which is the condition this chapter exists to end. When I write SDD without qualification, I mean the strict end of the spectrum.
+
 Notice what SDD does not invert. It does not move work from humans to machines; it moves human work upstream. Under TDD, a team spends its thinking on how to make the code testable. Under SDD, it spends the same thinking on what must be true, and gets the testability as a consequence, because a numbered contract is already a test plan waiting to be transcribed.
 
 ## 4.2 The SDD pipeline
@@ -658,7 +660,7 @@ The left branch is mechanical transcription. A decision-table row becomes a test
 
 The right branch is the part people think of as the whole method, and it is the least interesting part. The agent reads the specification, plus whatever architectural context Chapter 11 decides it needs, and synthesizes an implementation. It is allowed to be creative about mechanism and not allowed to be creative about behavior. If it needs to make a behavioral decision to proceed, the correct move is to stop and ask, which is a stop condition rather than a failure.
 
-The convergence box is where the two branches meet, and the word that earns its place there is deterministic. Nothing in that box has an opinion. A linter, a strict type checker, and a contract suite either pass or fail, identically on every run, on every machine, for every reviewer. That is the property the rest of the pipeline lacks and depends on: a generator that samples from a distribution is made safe by a judge that does not. Chapter 10 formalizes this box as the Three Gates.
+The convergence box is where the two branches meet, and the word that earns its place there is deterministic. Nothing in that box has an opinion. A linter, a strict type checker, and a contract suite either pass or fail, identically on every run, on every machine, for every reviewer. Property tests draw random inputs, so CI pins their seed or runs them derandomized, and a failing input is saved as a fixed example; a gate that passes on one run and fails on the next is not a judge. That is the property the rest of the pipeline lacks and depends on: a generator that samples from a distribution is made safe by a judge that does not. Chapter 10 formalizes this box as the Three Gates.
 
 Failure takes the left exit, and the left exit is where the discipline is won or lost. The arrow does not point at the code. It points back at the top box, with a detour: you read the failure, you decide whether the specification said what you meant, and only then do you act. Sometimes the agent misread a clause that is in fact clear, and re-running is the whole fix. More often the failure is a sentence you never wrote, and the repair belongs upstream. What you may not do is reach into the generated code and adjust it until the gate goes green, and the reason is the subject of 4.3.
 
@@ -690,7 +692,7 @@ There is exactly one situation in which a human writes into generated code with 
 
 ## 4.4 Objections and answers
 
-I have made this argument to a lot of skeptical senior engineers, and the objections arrive in a reliable order. All four are reasonable, and three of them have answers that make the method stronger rather than weaker.
+Put this argument to a room of skeptical senior engineers and four objections arrive, usually in the same order. All four are reasonable, and three of them have answers that make the method stronger rather than weaker.
 
 ### What about production hotfixes?
 
@@ -698,13 +700,13 @@ This is the strongest objection and the one I concede most of. It is two in the 
 
 What the Golden Rule actually forbids is not the hotfix. It is leaving the hotfix as the end of the story. The patch creates a known, deliberate divergence, and a deliberate divergence needs an owner, a ticket, and a deadline. The repair runs backward through the pipeline: the hand-written fix is read as evidence of a missing clause, the clause is added to the specification, a test is derived from it, and the module is regenerated so that the temporary patch is reproduced by the generator rather than preserved by hand. That is the reverse-drift procedure of Chapter 12, and it is the only sanctioned path from hand-edited code back to a clean repository.
 
-Two rules keep this from becoming a loophole. The divergence is recorded where tooling can see it, not only in a person's memory, so that the conformance linter of Chapter 12 can fail the build if it is still open next week. And the deadline is short — days, not quarters. A hotfix that has outlived its repair ticket is no longer a hotfix; it is the beginning of a second source of truth.
+Two rules keep this from becoming a loophole. The divergence is recorded where tooling can see it, as a `Divergence:` trailer on the hotfix commit and not only in a person's memory, so that the conformance linter of Chapter 12 can fail the build if it is still open next week. And the deadline is short — days, not quarters. A hotfix that has outlived its repair ticket is no longer a hotfix; it is the beginning of a second source of truth.
 
 ### Regeneration is expensive
 
 Often this objection means wall-clock time, and sometimes it means money. Both are worth taking seriously, and both are usually mis-measured.
 
-The first answer is that you should not be regenerating the whole system. If a change to one module forces you to regenerate six, the problem is not the method; it is that your specifications do not have boundaries, and Chapter 8 is entirely about giving them boundaries. A well-factored specification set regenerates one module, runs that module's gates, and leaves the rest of the repository untouched. The 300-line rule of thumb that Chapter 9 defends exists partly for this reason.
+The first answer is that you should not be regenerating the whole system. If a change to one module forces you to regenerate six, the problem is not the method; it is that your specifications do not have boundaries, and Chapter 8 is entirely about giving them boundaries. A well-factored specification set regenerates one module, runs that module's gates, and leaves the rest of the repository untouched. The 300-Line Rule that Chapter 9 defends exists partly for this reason.
 
 The second answer is about what you compare the cost against. Regeneration is expensive relative to a four-line hand edit and cheap relative to the bug that the hand edit causes in eleven weeks. Checkout's six weeks in the opening scenario were not slow because generation was slow. They were slow because every change required rediscovering an unwritten rule, which is the quadratic term from Chapter 1, and no amount of faster generation touches it.
 
@@ -732,12 +734,12 @@ If the specification is the source of truth, the repository has to say so in its
 
 ```
 meridian-checkout/
-├── CLAUDE.md                     hand-written: agent instruction file
+├── AGENTS.md                     hand-written: agent instruction file
 ├── specs/
 │   ├── architecture.md           hand-written: boundaries, dependency rule
 │   └── modules/
 │       └── promotions/
-│           ├── promo-code.md     hand-written: the normative document
+│           ├── <id>-promo-code.md       hand-written: the normative document
 │           └── promo-code.schema.json   hand-written: the data contract
 ├── tests/
 │   ├── contract/                 generated from specs/, reviewed by a human
@@ -746,11 +748,11 @@ meridian-checkout/
     └── promotions/               generated: never hand-edited
 ```
 
-Three categories, and the boundaries between them are the point. `specs/` and the agent instruction file are hand-written, and they are the only things in the repository that are. Everything under `tests/` is generated from `specs/` and then read by a person, which is a middle category I insist on: machines transcribe tests well and omit clauses silently, so a human checks coverage of the document rather than coverage of the lines. Everything under `src/` is generated and nobody touches it, which is what the Golden Rule means when you express it as a file permission rather than as a sentence in a book.
+Three categories, and the boundaries between them are the point. The `<id>` in the specification's filename is its permanent identifier, under the `<id>-<slug>.md` convention Chapter 9 fixes. `specs/` and the agent instruction file are hand-written, and they are the only things in the repository that are. Everything under `tests/` is generated from `specs/` and then read by a person, which is a middle category I insist on: machines transcribe tests well and omit clauses silently, so a human checks coverage of the document rather than coverage of the lines. Everything under `src/` is generated and nobody touches it, which is what the Golden Rule means when you express it as a file permission rather than as a sentence in a book.
 
 Two conventions make the boundary enforceable instead of aspirational. Generated files carry a header naming the specification and section they implement, which Chapter 12 develops into the traceability tags a conformance linter reads. And `src/` is regenerable from `specs/` at any commit: if you cannot delete a module and get it back, something is in there that was never written down, and finding out on an ordinary Tuesday is much better than finding out during an incident.
 
-The agent instruction file deserves a word, since it is hand-written but is not a specification. An agent instruction file such as CLAUDE.md carries the standing rules of the repository — the gates that must pass, the directories that may be written, the stop conditions that require asking a human. It describes how work is done here; the documents under `specs/` describe what must be true. Chapter 11 writes one out in full.
+The agent instruction file deserves a word, since it is hand-written but is not a specification. An agent instruction file such as `AGENTS.md` carries the standing rules of the repository — the gates that must pass, the directories that may be written, the stop conditions that require asking a human. It describes how work is done here; the documents under `specs/` describe what must be true. Chapter 11 writes one out in full.
 
 What is absent from the tree matters as much as what is in it. There is no directory of prompts, because a prompt is an input to a generator and a specification is an artifact, and the day you start versioning prompts you have two documents competing to be authoritative. There are no design notes that restate the specification in friendlier language, for the same reason. One document per module, addressable by section, is the whole discipline.
 
@@ -786,7 +788,7 @@ Part I ends here. The argument is complete: code has become a derived artifact, 
 
 # Chapter 5: The Failure of Natural Language
 
-Picture a Tuesday afternoon at Meridian when a product manager drops one sentence into a shared document and calls the requirement done: "The user must receive a notification if the payment succeeds, unless they have disabled alerts." Sixteen words, no jargon, nothing a reasonable adult could object to. Three engineers pick up related tickets that sprint, and a coding agent gets the same sentence as its starting brief for a fourth surface. All four treat the sentence as sufficient, because it reads as sufficient.
+Picture a Tuesday afternoon at Meridian when a product manager drops one sentence into a shared document and calls the requirement done: "The user must receive a notification if the payment succeeds, unless they have disabled alerts." Fifteen words, no jargon, nothing a reasonable adult could object to. Three engineers pick up related tickets that sprint, and a coding agent gets the same sentence as its starting brief for a fourth surface. All four treat the sentence as sufficient, because it reads as sufficient.
 
 The Checkout engineer is building the web till confirmation and ships it as an SMS, because Checkout's customers are mobile shoppers and SMS is what the team already has wired up. The Billing engineer is building the subscription-renewal receipt and queues it onto an existing background worker with no delivery deadline, so receipts usually arrive within a minute and occasionally arrive two days later, behind a backlog nobody is watching. The Identity engineer owns the preferences screen that "disabled alerts" must be reading, and wires the checkbox to the same flag that already suppresses marketing email, because that is the flag that exists. The agent, prompted for a new internal reconciliation tool, reads "unless they have disabled alerts" as a condition on the whole operation and writes code that rolls back the payment itself when the notification call times out, on the reasoning that an operation with an unmet condition should not be considered to have succeeded.
 
@@ -798,19 +800,19 @@ Nobody misread the sentence. Every one of the four readings is a defensible pars
 
 Ordinary English is not a broken specification language. It is an extremely good communication protocol, tuned by use for a purpose that has nothing to do with generating code. It is optimized for two people who already share a great deal: a common situation, a common vocabulary shaped by common experience, and — this is the part that matters here — the ability to ask each other what they meant. A sentence like "the user must receive a notification" works between two Meridian engineers in a hallway because one of them can immediately say "which channel?" and get an answer in three seconds. The sentence was never carrying the whole meaning. The conversation was.
 
-Linguists call the part the sentence does not carry implicature, and human listeners fill it in constantly, often without noticing they have done it. Ask a colleague to "notify the user" and they will silently assume the channel the team already uses, the timing the team already expects, and the exceptions the team has already argued about twice. None of that assumption is wrong. It is the entire reason natural language is efficient enough for two people to build a shared plan out of sixteen words instead of four hundred.
+Linguists call the part the sentence does not carry implicature, and human listeners fill it in constantly, often without noticing they have done it. Ask a colleague to "notify the user" and they will silently assume the channel the team already uses, the timing the team already expects, and the exceptions the team has already argued about twice. None of that assumption is wrong. It is the entire reason natural language is efficient enough for two people to build a shared plan out of fifteen words instead of four hundred.
 
-A language model reading the same sentence has none of that shared situation, and — this is the operative difference — no way to get it during generation. Chapter 2 described what a model does with an ambiguous instruction: it does not detect the gap and refuse; it resolves the gap by sampling from whatever pattern was statistically dominant in its training data and commits to one reading, silently, as if it were the only reading available. A human reader who is uncertain can pause and ask. A generator produces an artifact. The uncertainty does not surface as a question. It surfaces as a decision nobody remembers making, embedded in sixty lines of working code that passes review because nothing about it looks wrong.
+A language model reading the same sentence has none of that shared situation, and — this is the operative difference — no obligation to go and get it. Chapter 2 described what a model does by default with an ambiguous instruction: it does not detect the gap and stop; it resolves the gap by sampling from whatever pattern was statistically dominant in its training data and commits to one reading, silently, as if it were the only reading available. A human reader who is uncertain can pause and ask. An agent can ask too, and Chapter 4's stop conditions exist to make it ask, but it is not obliged to and by default does not. A generator produces an artifact. The uncertainty does not surface as a question. It surfaces as a decision nobody remembers making, embedded in sixty lines of working code that passes review because nothing about it looks wrong.
 
 The second difference compounds the first. Two people who each fill an ambiguous instruction from shared context tend to converge, because the shared context is the same context. Two runs of a generator filling the same instruction from a statistical prior are not guaranteed to converge at all, because the sampling is not required to land on the same plausible reading twice. Chapter 1 called this the central fact of working with a nondeterministic compiler. Here is its sharpest consequence: the same requirement sentence, handed to the same agent on two different days, can produce SMS delivery once and email delivery the next time, and both outputs will look like reasonable software. A specification that depends on natural-language inference to fill its gaps is not merely imprecise. It is unstable in a way that has nothing to do with anyone's competence.
 
-None of this is an argument that natural language is a bad tool. It is the best tool ever built for the job it was built for. The argument is narrower and harder to dismiss: the job of instructing a probabilistic generator that cannot ask a follow-up question is not that job, and pretending otherwise is where the notification sentence went wrong for four different people in four different and equally reasonable ways.
+None of this is an argument that natural language is a bad tool. It is the best tool ever built for the job it was built for. The argument is narrower and harder to dismiss: the job of instructing a probabilistic generator that is not obliged to ask a follow-up question, and by default does not, is not that job, and pretending otherwise is where the notification sentence went wrong for four different people in four different and equally reasonable ways.
 
 There is one more asymmetry worth naming, because it explains why the failure is so easy to miss during review. A human reader who fills a gap from shared context usually fills it correctly, because the shared context is real and current. A reviewer skimming the notification sentence has the same shared context the writer did, so the sentence feels complete to both of them, and it will keep feeling complete right up until a generator, with none of that context, fills the same gap from a different and much larger distribution: every notification system that ever appeared in its training data, weighted by frequency rather than by relevance to Meridian. The sentence was never ambiguous to the people in the room. It was only ever ambiguous to the reader who was never in a room, and that reader is the one who ends up writing the code.
 
 ## 5.2 A taxonomy of ambiguity
 
-It helps to have names for the ways a sentence can fail, because "vague" is too blunt a diagnosis to fix anything. The table below names six kinds, and the notification sentence that opened this chapter turns out to contain an example of every one of them at once, which is less an indictment of that sentence than a demonstration of how ordinary this failure is.
+It helps to have names for the ways a sentence can fail, because "vague" is too blunt a diagnosis to fix anything. The table below names seven kinds, and the notification sentence that opened this chapter turns out to contain an example of every one of them at once, which is less an indictment of that sentence than a demonstration of how ordinary this failure is.
 
 | Kind | What is left open | Where it appears in the sentence |
 | :--- | :--- | :--- |
@@ -820,20 +822,21 @@ It helps to have names for the ways a sentence can fail, because "vague" is too 
 | Referential | A pronoun or phrase has more than one plausible antecedent | "They" — the person who initiated the payment, or the account owner, when a shared corporate card or a guest checkout makes the two different people |
 | Temporal | Timing is left unstated | "Must receive" — synchronously with the payment call, within the same request, or at some point before end of day? |
 | Quantifier | Words like "a," "any," or "all" leave cardinality open | "Disabled alerts" — any single alert category, or every category the account offers? |
+| Modal | The strength of an obligation is undefined | "Must" — an absolute requirement that blocks a release, or a strong expectation that tolerates exceptions? |
 
-Two things about this table are worth sitting with. First, none of the six ambiguities is a sign of a careless author; a product manager who wrote a sentence free of all six would have written something closer to a legal contract than a ticket, and nobody wants tickets written that way. Second, the six are independent: resolving the lexical ambiguity of "notification" by picking a channel says nothing about the temporal ambiguity of "must receive," and a spec review that catches one and declares victory will still ship the other five.
+Two things about this table are worth sitting with. First, none of the seven ambiguities is a sign of a careless author; a product manager who wrote a sentence free of all seven would have written something closer to a legal contract than a ticket, and nobody wants tickets written that way. Second, the seven are independent: resolving the lexical ambiguity of "notification" by picking a channel says nothing about the temporal ambiguity of "must receive," and a spec review that catches one and declares victory will still ship the other six.
 
-The taxonomy is a diagnostic tool, not an exercise. When you read a requirement sentence and it feels fine, run it against these six columns before you believe your own comfort with it. Comfort with a sentence and precision of a sentence are unrelated properties, and the notification sentence had plenty of the first and none of the second.
+The taxonomy is a diagnostic tool, not an exercise. When you read a requirement sentence and it feels fine, run it against these seven rows before you believe your own comfort with it. Comfort with a sentence and precision of a sentence are unrelated properties, and the notification sentence had plenty of the first and none of the second.
 
-Use the table the way a reviewer uses a checklist rather than the way a student passes an exam. You do not need a name for every ambiguity you remove; you need the habit of checking all six columns before you sign off on a sentence, because a reviewer who only ever notices lexical ambiguity — the kind that is easiest to spot, since it usually involves one obviously overloaded word — will wave through temporal and referential gaps every time, and those are the two that produced the two-day-late receipt and the rollback bug in the opening scenario, not the channel confusion that was easiest to see.
+Use the table the way a reviewer uses a checklist rather than the way a student passes an exam. You do not need a name for every ambiguity you remove; you need the habit of checking all seven rows before you sign off on a sentence, because a reviewer who only ever notices lexical ambiguity — the kind that is easiest to spot, since it usually involves one obviously overloaded word — will wave through temporal and syntactic gaps every time, and those are the two that produced the two-day-late receipt and the rollback bug in the opening scenario, not the channel confusion that was easiest to see.
 
 ## 5.3 RFC 2119 and RFC 8174 vocabulary
 
-One of the six kinds deserves special attention because it has a standard, off-the-shelf fix. Ordinary English modal verbs — must, should, may, will, can — carry obligation strength so inconsistently that "the system should notify the user" can mean a firm requirement, a soft preference, or a prediction about future behavior, depending on who wrote it and how they were feeling. IETF engineers hit the identical problem writing protocol documents in the 1990s and solved it once, in RFC 2119: a fixed vocabulary of keywords, each with one meaning, used consistently across every specification that adopts the standard.
+One of the seven kinds, the modal one, deserves special attention because it has a standard, off-the-shelf fix. Ordinary English modal verbs — must, should, may, will, can — carry obligation strength so inconsistently that "the system should notify the user" can mean a firm requirement, a soft preference, or a prediction about future behavior, depending on who wrote it and how they were feeling. IETF engineers hit the identical problem writing protocol documents in the 1990s and solved it once, in RFC 2119: a fixed vocabulary of keywords, each with one meaning, used consistently across every specification that adopts the standard.
 
 | Keyword | Meaning |
 | :--- | :--- |
-| MUST / SHALL | An absolute requirement of the specification |
+| MUST / REQUIRED / SHALL | An absolute requirement of the specification |
 | MUST NOT / SHALL NOT | An absolute prohibition |
 | SHOULD / RECOMMENDED | A recommendation; valid reasons may exist to deviate, but the full implications must be understood and weighed before choosing to |
 | SHOULD NOT / NOT RECOMMENDED | The inverse recommendation; the same weighing applies before permitting the behavior |
@@ -841,29 +844,29 @@ One of the six kinds deserves special attention because it has a standard, off-t
 
 RFC 8174 closed the one gap RFC 2119 left open: nothing in the original document said what happens when the same word appears in lowercase. Writers noticed, and started hedging with lowercase "must" when they meant something softer than the uppercase keyword, which reintroduced exactly the ambiguity the vocabulary was built to remove. RFC 8174 fixes this with a rule and a sentence every Clean Spec should carry near its top:
 
-> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174, when, and only when, they appear in all capitals, as shown here.
+> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
 
-The uppercase rule is not a stylistic quirk. It is what makes the vocabulary load-bearing: a reader or a generator can scan for capital letters and know, without inferring tone or context, exactly which fifteen-word promise a sentence is making. Lowercase "must" is prose again, with all of prose's ambiguity intact. This is also why a Clean Spec's normative statements are bolded in this book's examples, per the convention Chapter 9 fixes for the whole manuscript: the keyword is the part of the sentence doing the legal work, and it should be visually impossible to skim past.
+BCP 14 is the IETF's name for the two documents taken together, which is why the sentence cites both. The uppercase rule is not a stylistic quirk. It is what makes the vocabulary load-bearing: a reader or a generator can scan for capital letters and know, without inferring tone or context, exactly which defined promise a sentence is making. Lowercase "must" is prose again, with all of prose's ambiguity intact. This is also why the keywords are set in bold in every specification example in this book: the keyword is the part of the sentence doing the legal work, and it should be visually impossible to skim past.
 
-Adopting RFC 2119 resolves exactly one of the six kinds of ambiguity from 5.2. It says nothing about which channel "notification" means, nothing about whose preferences govern the exception, nothing about timing. What it buys is narrower and still essential: once you have decided that something is required, the vocabulary guarantees that "required" survives the trip from your head to the reader's, human or otherwise, without degrading into a suggestion along the way.
+Adopting RFC 2119 resolves exactly one of the seven kinds of ambiguity from 5.2: the modal one. It says nothing about which channel "notification" means, nothing about whose preferences govern the exception, nothing about timing. What it buys is narrower and still essential: once you have decided that something is required, the vocabulary guarantees that "required" survives the trip from your head to the reader's, human or otherwise, without degrading into a suggestion along the way.
 
 ## 5.4 Rewriting the sentence
 
-Put the taxonomy and the vocabulary to work on the sentence that started this chapter. The exercise is not stylistic polish; it is the mechanical process of walking each of the six ambiguities to a decision and writing the decision down as a numbered, keyword-bearing statement. What follows is an excerpt from the normative constraints section of `SPEC-PAY-042`, the specification Chapter 6 assembles in full.
+Put the taxonomy and the vocabulary to work on the sentence that started this chapter. The exercise is not stylistic polish; it is the mechanical process of walking each of the seven ambiguities to a decision and writing the decision down as a numbered, keyword-bearing statement. What follows is an excerpt from the normative constraints section of `SPEC-PAY-042`, the specification Chapter 6 assembles.
 
 ### SPEC-PAY-042: Transaction Confirmation Notifications
 
-#### 1. Normative Constraints
+#### 2. Normative Constraints
 
 - N-1: Upon a transaction reaching `SETTLED` status, the system **MUST** enqueue a notification event within 2 seconds.
 - N-2: Notification dispatch **MUST NOT** block or fail the payment transaction that triggered it.
 - N-3: The default delivery channel **MUST** be email, sent to the address on the paying customer's account; the system **MAY** additionally deliver by SMS or push notification if that customer has separately opted into that specific channel.
 - N-4: If the paying customer's `preferences.notifications.transaction_receipts` field is `false`, the dispatcher **MUST** suppress delivery on every channel for that event and **MUST** record an audit entry with status `SKIPPED`.
-- N-5: If a delivery attempt fails for any reason other than a suppressed preference, the system **MUST** retry according to the retry policy in §6; a delivery failure **MUST NOT** cause the settled transaction to be reversed.
+- N-5: If a delivery attempt fails with a retryable error, the system **MUST** retry according to the retry policy in §6, making at most 3 delivery attempts in total; a non-retryable failure **MUST** move the event to the dead letter queue without a retry; a delivery failure of any kind **MUST NOT** cause the settled transaction to be reversed.
 
-Read the five statements against the four questions the original sentence left open, because each one is answered by exactly one clause. The lexical ambiguity of "notification" is gone: N-3 names email as the default and states the exact condition under which another channel is added, closing the quantifier question of "which channels" at the same time. The temporal ambiguity of "must receive" is gone: N-1 puts a two-second bound on enqueueing and N-2 fixes it as asynchronous with respect to the payment call, which also settles the syntactic question of what "unless" was allowed to reach — nothing here can unwind the transaction. The referential and scope ambiguity of "they" and "disabled alerts" is gone: N-4 names the exact preference field, `transaction_receipts`, rather than a general alerts toggle, so Identity's preferences screen has one unambiguous flag to read instead of a shared marketing switch that happens to be nearby. And N-5 answers a question the original sentence never addressed at all: a delivery failure is retried, not treated as a reason to distrust a settled payment.
+Read the five statements against the seven rows of 5.2's table, because every row is now closed by a clause you can cite. The lexical ambiguity of "notification" is gone: N-3 names email as the default and states the exact condition under which another channel is added. The syntactic ambiguity of "unless" is gone: N-2 and N-5 forbid a notification from blocking, failing, or reversing the payment, so the exception can only attach to delivery. The scope and quantifier ambiguities of "disabled alerts" are gone: N-4 names one preference field, `transaction_receipts`, rather than a general alerts toggle, and limits suppression to every channel for that one event, so Identity's preferences screen has one unambiguous flag to read instead of a shared marketing switch that happens to be nearby. The referential ambiguity of "they" is gone: N-3 and N-4 both name the paying customer. The temporal ambiguity of "must receive" is gone: N-1 puts a two-second bound on enqueueing and N-2 makes delivery asynchronous with respect to the payment call. The modal ambiguity is gone because every obligation carries an uppercase keyword. And N-5 answers a question the original sentence never addressed at all: a delivery failure is retried a bounded number of times, not treated as a reason to distrust a settled payment.
 
-Five clauses, numbered `N-1` through `N-5` so that a review comment, a test, or a bug report can cite one of them by name — Chapter 9 fixes that convention, along with `P-`, `Q-`, and `I-` from Chapter 3, for the rest of this book. Under a hundred words longer than the sentence it replaces, and every one of the four implementations from the opening scenario becomes impossible to write correctly without contradicting something on the page.
+Five clauses, numbered `N-1` through `N-5` so that a review comment, a test, or a bug report can cite one of them by name — Chapter 9 fixes that convention, along with `P-`, `Q-`, and `I-` from Chapter 3, for the rest of this book. About a hundred and thirty-five words longer than the sentence it replaces, and every one of the four implementations from the opening scenario becomes impossible to write correctly without contradicting something on the page.
 
 ## 5.5 Common misuses
 
@@ -881,21 +884,21 @@ All four mistakes share one root cause: the writer is still thinking in the regi
 
 ## 5.6 Beyond modal verbs: quantify everything
 
-RFC 2119 fixes the strength of an obligation. It does nothing for the five other kinds of ambiguity in 5.2's table, and the most common way those five survive into a "clean-looking" specification is through a word that sounds precise and is not: an adjective or adverb with no number behind it.
+RFC 2119 fixes the strength of an obligation. It does nothing for the six other kinds of ambiguity in 5.2's table, and the most common way those six survive into a "clean-looking" specification is through a word that sounds precise and is not: an adjective or adverb with no number behind it.
 
-"Quickly" is not a time bound; "within 200 milliseconds at the 95th percentile" is. "A few retries" is not a retry policy; "at most 3 attempts, with exponential backoff starting at 500 milliseconds" is. "A large withdrawal" is not a threshold; "an amount of 10,000.00 USD or more" is. "Recently" is not a window; "within the preceding 24 hours, UTC" is. Each pair says roughly the same thing to a person skimming for meaning and something entirely different to a generator asked to implement it, because only the second half of each pair removes a decision from the output space rather than describing one loosely enough to fit several.
+"Quickly" is not a time bound; "within 200 milliseconds at the 95th percentile" is. "A few retries" is not a retry policy; "at most 3 delivery attempts in total, with exponential backoff starting at 500 milliseconds" is. "A large withdrawal" is not a threshold; "an amount of 10,000.00 USD or more" is. "Recently" is not a window; "within the preceding 24 hours, UTC" is. Each pair says roughly the same thing to a person skimming for meaning and something entirely different to a generator asked to implement it, because only the second half of each pair removes a decision from the output space rather than describing one loosely enough to fit several.
 
 The discipline is to treat every number, unit, time bound, and cardinality in a requirement as mandatory rather than as a detail to add later during implementation. "Later" is exactly when the decision gets made by sampling instead of by you, which is Chapter 2's argument about defaults applied one level down: a specification with unquantified magnitudes has the same failure mode as one with unquantified obligations, just spread across adjectives instead of modal verbs. Every quantity you write down is one more thing a nondeterministic compiler no longer has to guess, and Chapter 2's Constraint Density is precisely the ratio of how many of those you have written down against how many tokens it took.
 
-This is also where the taxonomy in 5.2 earns its keep as more than a classification exercise. Read a draft sentence and ask, for each of the six kinds: is there a number, a name, or a keyword here that closes this particular gap, or is there an adjective standing in for one? "Fast," "large," "recent," and "several" are the words that taxonomy exists to catch, and every one of them, left in a specification, is a silent instruction to guess.
+This is also where the taxonomy in 5.2 earns its keep as more than a classification exercise. Read a draft sentence and ask, for each of the seven kinds: is there a number, a name, or a keyword here that closes this particular gap, or is there an adjective standing in for one? "Fast," "large," "recent," and "several" are the words that taxonomy exists to catch, and every one of them, left in a specification, is a silent instruction to guess.
 
 Resolving obligation strength and quantifying every magnitude gets a sentence most of the way to unambiguous, and it is still only prose. `N-1` through `N-5` say what must be true; they say nothing about the exact shape of the notification payload, and nothing about the sequence of states a delivery attempt moves through on its way to `Delivered` or a dead letter queue. Prose is the wrong tool for both of those jobs, for reasons Chapter 6 takes up next: some of what a specification needs to say is not a sentence at all.
 
 ## Key Takeaways
 
-- Natural language is optimized for two people who share context and can ask each other follow-up questions; a generator has neither, so it resolves ambiguity by sampling a default instead of asking, silently and possibly differently each time.
-- Six independent kinds of ambiguity — lexical, syntactic, scope, referential, temporal, and quantifier — can all live inside one ordinary-sounding sentence at once, and resolving one says nothing about the other five.
-- RFC 2119 and RFC 8174 fix exactly one of those kinds: obligation strength. MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY each carry one defined meaning, and only when written in uppercase.
+- Natural language is optimized for two people who share context and can ask each other follow-up questions; a generator lacks the context and is not obliged to ask, so by default it resolves ambiguity by sampling instead of asking, silently and possibly differently each time.
+- Seven independent kinds of ambiguity — lexical, syntactic, scope, referential, temporal, quantifier, and modal — can all live inside one ordinary-sounding sentence at once, and resolving one says nothing about the other six.
+- RFC 2119 and RFC 8174 fix exactly one of those kinds, the modal one: obligation strength. MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY each carry one defined meaning, and only when written in uppercase.
 - The four recurring misuses are SHOULD written to soften a real MUST, MAY written to avoid an undecided question that belongs in Open Questions instead, "will" mistaken for an obligation when it is only a prediction, and SHOULD NOT mistaken for an absolute prohibition.
 - Quantify every magnitude — numbers, units, time bounds, cardinalities — because an adjective like "quickly" or "a few" reintroduces exactly the ambiguity the modal vocabulary was built to remove, one level down.
 - Numbering normative statements as `N-1`, `N-2`, and so on makes each one citable by a review comment, a test, or a bug report, the same way Chapter 3 numbers preconditions, postconditions, and invariants.
@@ -908,7 +911,7 @@ Suppose the Payments guild at Meridian holds a spec review for the notification 
 
 The author is not being vague. The prose says a notification event is enqueued; it does not and structurally cannot say, in a form anyone can check mechanically, that the event has exactly six fields, that `amount_in_cents` is a positive integer, and that `currency` is a three-letter uppercase code. It says delivery is retried on failure; it does not show, in a form a reader can trace with a finger, the exact sequence of states a delivery attempt passes through between the moment it is queued and the moment it lands in a dead letter queue after three attempts. Prose can assert that a shape and a sequence exist. It is a poor tool for showing what they are.
 
-The fix the guild settles on is not to write more prose. It is to stop asking one grammar to do three jobs. The normative statements stay exactly as they are, in Markdown, because English earns its place stating obligations. The event's shape moves into a JSON Schema, because a schema can enumerate every field, its type, and its bounds in a form a machine can validate and a human can scan. The delivery sequence moves into a state diagram, because a diagram can show every transition at once in a way a paragraph has to serialize into a story with a beginning that obscures the ending. The revised document is longer in line count and answers both questions in under ten seconds. That document, assembled in full at the end of this chapter, is `SPEC-PAY-042`.
+The fix the guild settles on is not to write more prose. It is to stop asking one grammar to do three jobs. The normative statements stay exactly as they are, in Markdown, because English earns its place stating obligations. The event's shape moves into a JSON Schema, because a schema can enumerate every field, its type, and its bounds in a form a machine can validate and a human can scan. The delivery sequence moves into a state diagram, because a diagram can show every transition at once in a way a paragraph has to serialize into a story with a beginning that obscures the ending. The revised document is longer in line count and answers both questions in under ten seconds. That document, assembled at the end of this chapter, is `SPEC-PAY-042`.
 
 ## 6.1 Three layers for three jobs
 
@@ -916,9 +919,9 @@ A Clean Spec is not written in one language. It is written in three, each assign
 
 **Markdown carries structure and norms.** It gives the document addressable headings, ordered sections, and a place for the RFC 2119 vocabulary from Chapter 5 to state what must, must not, should, and may happen. Markdown is the layer a human reads first and the layer that carries the obligations nothing else can express as cleanly, because "the system MUST reject the transaction" is a sentence, not a data shape or a sequence.
 
-**Schemas carry data.** A payload, a command, a stored record — anything that crosses a boundary as structured data belongs in a schema, because a schema states field names, types, bounds, and required-ness exhaustively and checkably, in a form both a person and a validator can read without interpretation. Chapter 5 already showed what happens when a data shape is left to a sentence: "notification" turned out to mean four different things to four different readers. A schema does not admit that failure mode, because a field either appears in it or it does not.
+**Schemas carry data.** A payload, a command, a stored record — anything that crosses a boundary as structured data belongs in a schema, because a schema states field names, types, bounds, and required-ness exhaustively and checkably, in a form both a person and a validator can read without interpretation. Chapter 5 already showed what happens when a data shape is left to a sentence: "notification" turned out to have four correct dictionary readings, and the teams did not pick the same one. A schema does not admit that failure mode, because a field either appears in it or it does not.
 
-**Diagrams carry dynamics.** Anything that unfolds over time — a state machine, a sequence of calls between components, a retry loop — belongs in a diagram, because a diagram shows every transition simultaneously, while prose has to pick an order to describe them in and readers reliably lose the transitions that arrive out of that order. The delivery sequence in the opening scenario is the clearest case: three sentences of prose describing five states and seven transitions is not more readable than the five states and seven transitions themselves, drawn.
+**Diagrams carry dynamics.** Anything that unfolds over time — a state machine, a sequence of calls between components, a retry loop — belongs in a diagram, because a diagram shows every transition simultaneously, while prose has to pick an order to describe them in and readers reliably lose the transitions that arrive out of that order. The delivery sequence in the opening scenario is the clearest case: three sentences of prose describing seven states and seven transitions is not more readable than the seven states and seven transitions themselves, drawn.
 
 It helps to think of the three layers as answering three different reviewer questions, because that is the test I use when I am not sure which layer a new sentence belongs in. "What must be true" is a Markdown question, and the answer is a normative statement. "What does it look like on the wire" is a schema question, and the answer is a field with a type and a bound. "What happens next, and after that" is a diagram question, and the answer is a transition. A sentence that cannot be sorted into one of those three questions is usually a sentence that does not belong in the specification at all — it is commentary, or it is an implementation detail dressed up as a requirement, and both have other homes.
 
@@ -928,7 +931,7 @@ None of the three layers is optional and none substitutes for another. A specifi
 
 The Markdown layer of a Clean Spec follows three conventions worth stating on their own, because they are what makes the document usable as a target for citation rather than only as a document to read start to finish.
 
-Headings are addressable. Every section that states a rule gets a heading a reviewer can point to by name — "`SPEC-PAY-042` §3" is a location, not a description, and it stays valid as long as the section keeps its number even if its prose changes. Chapter 9 fixes the full section numbering scheme for the whole manuscript; what matters here is the habit: number sections, and never rename or renumber one once other documents or code comments cite it, because a citation that silently points at the wrong thing is worse than no citation.
+Headings are addressable. Every section that states a rule gets a heading a reviewer can point to by name — "`SPEC-PAY-042` §3" is a location, not a description, and it stays valid as long as the section keeps its number even if its prose changes. Chapter 9 fixes the full section numbering scheme for the whole book; what matters here is the habit: number sections, and never rename or renumber one once other documents or code comments cite it, because a citation that silently points at the wrong thing is worse than no citation.
 
 Normative statements are numbered. Chapter 5 introduced the `N-` prefix for exactly this reason: `N-3` is citable in a review comment, a commit message, or a failed test in a way that "the third bullet in the notifications section" is not, because bullets move when someone edits the document and numbers, by convention, do not.
 
@@ -961,34 +964,38 @@ Anything that crosses a boundary as data gets a JSON Schema, written against the
 }
 ```
 
-`title` names the type, and it is the name generated code and generated tests both refer to, so it earns the same care as a class name. `type: object` fixes the payload's kind before anything else is said about it. Each property gets its own narrowest description rather than a shared informal type: `event_id` and `transaction_id` are both `format: uuid`, which is stricter than `string` alone and rules out every payload where a caller passed a sequential integer or a human-readable slug. `amount_in_cents` is an `integer` with `minimum: 1`, which states in one clause what Chapter 3's `amount.cents > 0` stated in prose for an operation's precondition — the same rule, expressed in the layer appropriate to a stored field rather than a function argument. `currency` uses `pattern` rather than `enum`, deliberately: a pattern says "three uppercase letters" without enumerating every ISO 4217 code the business might add, which is the schema's version of stating an invariant rather than a list of examples. `channel` is an `enum`, correctly this time, because the set of valid channels is small, closed, and exactly what N-3 from Chapter 5 already named.
+`title` names the type, and it is the name generated code and generated tests both refer to, so it earns the same care as a class name. `type: object` fixes the payload's kind before anything else is said about it. Each property gets its own narrowest description rather than a shared informal type: `event_id` and `transaction_id` are both `format: uuid`, which is stricter than `string` alone and rules out every payload where a caller passed a sequential integer or a human-readable slug. One caveat keeps that claim true: in JSON Schema 2020-12 `format` is an annotation by default, and a validator checks it only when format assertion is switched on, so the specification's test requirements must say that it is. `amount_in_cents` is an `integer` with `minimum: 1`, which states in one clause what Chapter 3's `amount.cents > 0` stated in prose for an operation's precondition — the same rule, expressed in the layer appropriate to a stored field rather than a function argument. `currency` uses `pattern` rather than `enum`, deliberately: a pattern says "three uppercase letters" without enumerating every ISO 4217 code the business might add, which is the schema's version of stating an invariant rather than a list of examples. `channel` is an `enum`, correctly this time, because the set of valid channels is small, closed, and exactly what N-3 from Chapter 5 already named.
 
 `required` lists every field with no default, and the list is not the same as the property list above it by accident — in this schema every field is required, because a notification event with an absent amount or a missing channel is not a valid event with some fields unset, it is not an event. And `additionalProperties: false` closes the object: a payload with a seventh field is rejected, not silently accepted and silently ignored, which is what stops the schema from drifting the moment someone adds a field to the producer and forgets the consumer.
 
-A schema this size answers the reviewer's first question completely and mechanically. Feed a payload to a validator and it either satisfies every clause above or it does not, with no interpretation involved, which is exactly the property Chapter 5 argued natural language cannot deliver.
+A schema this size answers the reviewer's first question completely and mechanically. Feed a payload to a validator that asserts formats and it either satisfies every clause above or it does not, with no interpretation involved, which is exactly the property Chapter 5 argued natural language cannot deliver.
 
 ## 6.4 Typed alternatives
 
-JSON Schema is not the only way to state a data contract, and two alternatives are common enough in this book to name and place. A Pydantic model in Python and a type definition in TypeScript both express the same contract as native code:
+JSON Schema is not the only way to state a data contract, and two alternatives are common enough to name and place: a Pydantic model in Python and a type definition in TypeScript. Here is the Python form of the same contract, as native code:
 
 ```python
-from pydantic import BaseModel, Field
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict, Field
+
+
 class TransactionNotificationEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     event_id: UUID
     transaction_id: UUID
     amount_in_cents: int = Field(gt=0)
     currency: str = Field(pattern=r"^[A-Z]{3}$")
-    channel: str = Field(pattern=r"^(email|sms|push)$")
+    channel: Literal["email", "sms", "push"]
     queued_at: datetime
-
-    class Config:
-        extra = "forbid"
 ```
 
-The two forms are not competitors; they answer different questions well. A JSON Schema is language-agnostic and lives naturally at a boundary between services, or teams, or organizations, where the consumer may not be written in the same language as the producer, and where the contract needs to be validated by a gateway that has no opinion about Python or TypeScript at all. A typed model lives naturally inside a single codebase, where the contract and the code that uses it share a language, and where the payoff is that a type checker enforces the contract on every call site at compile time rather than only at the moment a payload crosses a wire.
+A TypeScript type carries less: it states the field names and the closed set of channels, and it needs a runtime validator beside it for the numeric bound and the pattern, which the type system cannot express.
+
+The two forms are not competitors; they answer different questions well. A JSON Schema is language-agnostic and lives naturally at a boundary between services, or teams, or organizations, where the consumer may not be written in the same language as the producer, and where the contract needs to be validated by a gateway that has no opinion about Python or TypeScript at all. A typed model lives naturally inside a single codebase, where the contract and the code that uses it share a language, and where the payoff is that a type checker enforces the field names and types on every call site before the code runs, while the model itself checks the bounds and patterns every time a value is constructed, rather than only at the moment a payload crosses a wire.
 
 The rule I use is about where the boundary actually is. If `TransactionNotificationEvent` is produced by the payments service and consumed by a third-party delivery provider's webhook receiver, the JSON Schema is the specification and it is the only one that matters, because the two sides do not share a compiler. If the same type is constructed and consumed entirely inside one Python service, a Pydantic model is the more useful artifact day to day, because it is enforced continuously rather than only at serialization boundaries — but the JSON Schema should still exist as the canonical statement in the specification, with the Pydantic model treated as a generated or hand-synchronized projection of it, never the other way around. A specification that lives only as a class definition in one codebase stops being language-agnostic the moment a second service needs to read the same event, which is precisely the moment it starts to matter.
 
@@ -1003,15 +1010,15 @@ stateDiagram-v2
     EvaluatingPreferences --> Skipped: User opted out
     EvaluatingPreferences --> Dispatching: User opted in
     Dispatching --> Delivered: Provider returns 200 OK
-    Dispatching --> RetryScheduled: Transient error (5xx)
-    RetryScheduled --> Dispatching: Retry attempt <= 3
-    RetryScheduled --> DeadLetterQueue: Retry attempt > 3
+    Dispatching --> RetryScheduled: Retryable error, fewer than 3 attempts made
+    Dispatching --> DeadLetterQueue: Permanent error, or 3 attempts made
+    RetryScheduled --> Dispatching: Backoff elapsed
     Delivered --> [*]
     Skipped --> [*]
     DeadLetterQueue --> [*]
 ```
 
-Every arrow in that diagram is a transition somebody has to have decided on, and the diagram makes a missing decision visually obvious in a way prose does not: there is no arrow leaving `DeadLetterQueue`, which is a deliberate statement that a message that exhausts its retries stays there until a human intervenes, rather than an omission a reader has to notice is missing from a paragraph.
+Every arrow in that diagram is a transition somebody has to have decided on, and the diagram makes a missing decision visually obvious in a way prose does not: the only arrow leaving `DeadLetterQueue` goes to the terminal marker and none returns to `Dispatching`, which is a deliberate statement that a message that exhausts its three attempts stays there until a human intervenes, as does one the provider rejects with an error no retry can fix, rather than an omission a reader has to notice is missing from a paragraph.
 
 A state diagram shows what states exist and what moves an event between them. It does not show which component initiates each move, and when that matters — when a reviewer needs to see not just that dispatch happens but which service calls which port to make it happen — a sequence diagram is the better tool, because time runs top to bottom and each participant gets its own lifeline.
 
@@ -1023,7 +1030,7 @@ sequenceDiagram
     participant D as DeliveryProvider
 
     P->>Q: enqueue(TransactionNotificationEvent)
-    Q->>PR: get_preferences(customer_id)
+    Q->>PR: get_receipt_preference(transaction_id)
     PR-->>Q: transaction_receipts: true
     Q->>D: send(event, channel="email")
     D-->>Q: 200 OK
@@ -1034,7 +1041,7 @@ The two diagrams are not redundant. The state diagram answers "what can this eve
 
 ## 6.6 The assembled SPEC-PAY-042
 
-Here is the document the Payments guild ends the meeting with, section by section, each in the layer that fits it. Nothing below is new; every clause was derived in 5.4 or drawn in 6.3 and 6.5. What is new is that all three now live under one heading, addressable as one specification.
+Here is the document the Payments guild ends the meeting with, section by section, each in the layer that fits it. Apart from the scope statement and the one-line retry policy, nothing below is new; every clause was derived in 5.4 or drawn in 6.3 and 6.5. What is new is that all three now live under one heading, addressable as one specification.
 
 ### SPEC-PAY-042: Transaction Confirmation Notifications
 
@@ -1048,7 +1055,7 @@ This specification governs the notification sent to a paying customer when a tra
 - N-2: Notification dispatch **MUST NOT** block or fail the payment transaction that triggered it.
 - N-3: The default delivery channel **MUST** be email, sent to the address on the paying customer's account; the system **MAY** additionally deliver by SMS or push notification if that customer has separately opted into that specific channel.
 - N-4: If the paying customer's `preferences.notifications.transaction_receipts` field is `false`, the dispatcher **MUST** suppress delivery on every channel for that event and **MUST** record an audit entry with status `SKIPPED`.
-- N-5: If a delivery attempt fails for any reason other than a suppressed preference, the system **MUST** retry according to the retry policy in §6; a delivery failure **MUST NOT** cause the settled transaction to be reversed.
+- N-5: If a delivery attempt fails with a retryable error, the system **MUST** retry according to the retry policy in §6, making at most 3 delivery attempts in total; a non-retryable failure **MUST** move the event to the dead letter queue without a retry; a delivery failure of any kind **MUST NOT** cause the settled transaction to be reversed.
 
 #### 3. Data Model
 
@@ -1073,9 +1080,9 @@ This specification governs the notification sent to a paying customer when a tra
 }
 ```
 
-#### 6. State Rules
+*(Sections 4, Invariants, and 5, Failure Matrix, are omitted from this excerpt; the delivery machinery has no domain invariant beyond N-1 through N-5 and takes its failure vocabulary from the `PERSISTENCE_TIMEOUT` and `MALFORMED_PAYLOAD` codes that Chapter 7's failure matrix shows. Sections 7 through 9, Test Requirements, Open Questions, and Changelog, are omitted as well; Chapter 9 defines all nine.)*
 
-*(Sections 4, Invariants, and 5, Failure Modes Matrix, are omitted from this excerpt; the delivery machinery below has no domain invariant beyond N-1 through N-5 and inherits its failure vocabulary from the platform-wide `PERSISTENCE_TIMEOUT` and `MALFORMED_PAYLOAD` codes Chapter 7 catalogs.)
+#### 6. State Rules
 
 ```mermaid
 stateDiagram-v2
@@ -1084,15 +1091,15 @@ stateDiagram-v2
     EvaluatingPreferences --> Skipped: User opted out
     EvaluatingPreferences --> Dispatching: User opted in
     Dispatching --> Delivered: Provider returns 200 OK
-    Dispatching --> RetryScheduled: Transient error (5xx)
-    RetryScheduled --> Dispatching: Retry attempt <= 3
-    RetryScheduled --> DeadLetterQueue: Retry attempt > 3
+    Dispatching --> RetryScheduled: Retryable error, fewer than 3 attempts made
+    Dispatching --> DeadLetterQueue: Permanent error, or 3 attempts made
+    RetryScheduled --> Dispatching: Backoff elapsed
     Delivered --> [*]
     Skipped --> [*]
     DeadLetterQueue --> [*]
 ```
 
-Retry policy: exponential backoff starting at 500 milliseconds, at most 3 attempts, after which the event moves to `DeadLetterQueue` and pages the on-call rotation.
+Retry policy: exponential backoff starting at 500 milliseconds, at most 3 delivery attempts in total, after which the event moves to `DeadLetterQueue` and pages the on-call rotation. A permanent, non-retryable error moves the event to `DeadLetterQueue` on the attempt that receives it.
 
 Four short sections, three grammars, and both of the reviewer's questions are now answered by pointing at a heading rather than by re-reading a paragraph and hoping. That is the entire payoff of the composite grammar: not more words, but the right notation carrying each kind of statement so that a reader — human or agent — never has to reconstruct a schema or a sequence from prose that was never precise enough to encode one.
 
@@ -1129,7 +1136,7 @@ Meridian's fix is not a shorter document. It is a structure with levels, so that
 
 ## 7.1 The concentric levels
 
-The three levels nest, and the nesting mirrors Clean Architecture's own concentric circles for a reason: dependencies in a codebase point inward, from infrastructure toward the domain core, and the specifications describing that codebase point inward too, from broad and stable at the outside toward narrow and volatile at the center.
+The three levels nest, and the picture borrows Clean Architecture's concentric circles with one inversion worth stating. In a codebase the stable core sits at the center, and dependencies point inward toward it, from infrastructure to the domain. In a set of specifications the stable material sits at the outside and the volatile material at the center, so an inner level depends on the levels that enclose it and never the reverse.
 
 ```
    +-----------------------------------------------+
@@ -1170,27 +1177,28 @@ Level 0 is the specification of the system as a system, and it exists once per r
 | :--- | :--- | :--- |
 | Domain | Entities, value objects, use cases, port definitions | Database clients, HTTP clients, framework decorators |
 | Application | Use case orchestration, port composition | Direct SQL, direct HTTP calls |
-| Adapters | Port implementations (Postgres repository, Stripe client, SMTP sender) | Business rules, invariant checks |
+| Adapters | Port implementations (Postgres repository, payment provider client, SMTP sender) | Business rules, invariant checks |
 
 #### 3. Technology Constraints
 
 - N-3: Domain and application code **MUST** be typed and **MUST** pass strict static type checking (`mypy --strict` for Python services, `tsc --strict` for TypeScript services) as a required CI gate.
 - N-4: Money **MUST NOT** be represented as a floating-point type anywhere in the domain or application layers.
 
-Notice what this document does not contain. It says nothing about withdrawals, notifications, or subscriptions, because none of those are architecture; they are Level 1 and Level 2 concerns living in their own modules. It says nothing about which cloud provider hosts the database, because that is an adapter's business, several layers removed from anything a domain use case is allowed to know about. Level 0 is short on purpose — this excerpt is nearly the whole document — because its job is to be the one thing every task reads regardless of what it touches, and a document everyone must read on every task has to earn its place in every context window it occupies.
+Notice what this document does not contain. It says nothing about withdrawals, notifications, or subscriptions, because none of those are architecture; they are Level 1 and Level 2 concerns living in their own modules. It says nothing about which cloud provider hosts the database, because that is an adapter's business, several layers removed from anything a domain use case is allowed to know about. It also does not follow the nine-section template that Chapter 9 gives every module specification: a Level 0 document is the one declared exception to that template, and its sections are the three shown here. Level 0 is short on purpose — this excerpt is nearly the whole document — because its job is to be the one thing every task reads regardless of what it touches, and a document everyone must read on every task has to earn its place in every context window it occupies.
 
 ## 7.3 Level 1: contracts and data model
 
 Level 1 belongs to one module, and it says precisely what crosses that module's boundary: the shape of its inputs and outputs, and the full catalog of ways an operation can fail. Two disciplines make a Level 1 document worth reading instead of merely worth having.
 
-The first is value objects over primitives. A Level 1 data model never passes a currency amount as a bare `int` or `float`, an email address as a bare `str`, or a country as a two-letter code with no validation attached. Each becomes a named type — `Money`, `EmailAddress`, `ISOCountryCode` — whose constructor is the enforcement mechanism for the invariants a primitive cannot carry. This is Chapter 3's rule about checkable preconditions taken one level up: a `Money` value object that cannot be constructed with a negative amount makes an entire family of bugs impossible before any function body runs, rather than merely caught by a validation branch someone has to remember to write. Chapter 8 develops the substitution reasoning behind this choice in full; here it is enough to say that a primitive-typed contract is a contract with holes in it, because nothing stops a caller from passing a string that happens to compile but is not, in fact, an email address.
+The first is value objects over primitives. A Level 1 data model never passes a currency amount as a bare `int` or `float`, an email address as a bare `str`, or a country as a two-letter code with no validation attached. Each becomes a named type — `Money`, `EmailAddress`, `ISOCountryCode` — whose constructor is the enforcement mechanism for the invariants a primitive cannot carry. This is Chapter 3's rule about checkable preconditions taken one level up: a `Money` value object that cannot be constructed with a negative amount makes an entire family of bugs impossible before any function body runs, rather than merely caught by a validation branch someone has to remember to write. Chapter 8 extends the same substitution reasoning to ports and their adapters; here it is enough to say that a primitive-typed contract is a contract with holes in it, because nothing stops a caller from passing a string that happens to compile but is not, in fact, an email address.
 
-The second discipline is the Failure Modes Matrix, and it exists because a contract that states only the success case is half a contract. Every operation a module exposes maps the complete, enumerated set of ways it can fail — not "may throw an exception," but which exception, under which condition, with which caller-visible consequence.
+The second discipline is the Failure Matrix, and it exists because a contract that states only the success case is half a contract. Every operation a module exposes maps the complete, enumerated set of ways it can fail — not "may throw an exception," but which exception, under which condition, with which caller-visible consequence. Here is the matrix for the withdrawal operation, `SPEC-ACCT-003 §5`.
 
 | Error Condition | Category | Domain Code | HTTP Status / RPC Code | Required Action |
 | :--- | :--- | :--- | :--- | :--- |
 | Source account does not exist | Business Error | `SRC_ACC_NOT_FOUND` | 404 Not Found | Terminate the flow |
 | Insufficient balance | Business Error | `INSUFFICIENT_FUNDS` | 422 Unprocessable Entity | Reject the transaction |
+| Daily withdrawal limit exceeded | Business Error | `DAILY_LIMIT_EXCEEDED` | 422 Unprocessable Entity | Reject the transaction |
 | Persistence timeout | Infra Error | `PERSISTENCE_TIMEOUT` | 504 Gateway Timeout | Exponential retry |
 | Payload does not conform to schema | Contract Error | `MALFORMED_PAYLOAD` | 400 Bad Request | Reject with detail |
 
@@ -1206,7 +1214,7 @@ A decision table replaces the chain with an exhaustive grid. Here is the one tha
 
 ### SPEC-ACCT-003: Withdrawal Authorization
 
-#### 6. Decision Table: Withdrawal Authorization
+#### 6. State Rules
 
 | Rule | Balance Available ≥ Requested | Daily Limit Respected | Fraud Signal = LOW | Outcome | Side Effect |
 | :--- | :---: | :---: | :---: | :--- | :--- |
@@ -1219,29 +1227,29 @@ Notice that this table reuses `INSUFFICIENT_FUNDS` and `DAILY_LIMIT_EXCEEDED` ve
 
 A decision table earns its place over prose because it can be checked for two properties a paragraph cannot be checked for at all. **Completeness** asks whether every combination of conditions has a row: three boolean-ish conditions with a small number of outcomes each define a finite grid, and a reviewer — or a linter — can walk it mechanically and ask whether any combination falls through with no matching rule. **Consistency** asks whether any two rows contradict each other for the same combination of conditions: R2 uses "Any" for the last two columns because an insufficient balance overrides every other consideration, and stating that explicitly, as a wildcard, is what prevents a reader from wondering whether a low fraud signal could somehow rescue an overdrawn withdrawal. Both checks are exactly the kind of question 7.3's Failure Matrix and this table share: walk every combination that could occur, and either give it a row or explain, in the table itself, why the row is subsumed by a wildcard in an earlier one.
 
-The order of the rules matters and should always be stated as a rule of its own rather than left to be inferred from row position: here, evaluation proceeds top to bottom and the first matching rule wins, which is why R2's balance check is checked before R4's fraud check even though fraud detection might reasonably run first in an implementation. The specification is not describing execution order; it is describing precedence among outcomes, and conflating the two is a common way a decision table quietly becomes ambiguous again.
+How the rows relate to each other should always be stated as a rule of its own rather than left to be inferred from row position. Here the four rows are mutually exclusive: every combination of the three conditions matches exactly one rule, so the outcome does not depend on the order in which the rows are read. The other common convention, top to bottom with the first matching rule winning, is equally legitimate, and a reader must never have to guess which of the two is in force. R2's wildcards say that an insufficient balance decides the outcome even when fraud detection would also have flagged the request, though fraud detection might reasonably run first in an implementation. The specification is not describing execution order; it is describing precedence among outcomes, and conflating the two is a common way a decision table quietly becomes ambiguous again.
 
-It is worth working through what the prose version of this table actually hid, because the comparison is the whole argument for the format. The sentence at the start of this section says nothing about what happens when the balance is sufficient, the daily limit is respected, and the fraud signal is not LOW — which is exactly R4, and exactly the case the engineer in the opening scenario was trying to add. A reader skimming the prose fills that gap the way Chapter 5 predicted: by assuming the nearest analogous case applies, which here would wrongly suggest an outright rejection rather than a hold for review. The decision table does not merely describe R4 more clearly than the prose did. It is the only one of the two forms in which R4's absence would have been visible as a gap before anyone shipped code that guessed.
+It is worth working through what the prose version of this table actually hid, because the comparison is the whole argument for the format. The sentence at the start of this section does name the hold for review, which is R4, the case the engineer in the opening scenario was trying to add. What it never states is what happens when the balance does not cover the request or the daily limit is exceeded: no outcome and no error code. It also says nothing about which outcome wins when a request fails two checks at once, such as an overdrawn withdrawal that fraud detection flags as well. A reader skimming the prose fills those gaps the way Chapter 5 predicted: by assuming the nearest analogous case applies, which here could send an overdrawn request to the compliance queue, or reject a flagged one with whichever error the implementation happened to check first. The decision table does not merely describe those cases more clearly than the prose did. It is the only one of the two forms in which a missing combination would have been visible as a gap before anyone shipped code that guessed.
 
 A decision table also degrades gracefully as the business adds conditions, which prose does not. Adding a fourth boolean condition to the withdrawal rule — say, whether the account is jointly held — means adding a column and working out which existing rows need to split into two, a mechanical exercise with a checkable outcome: the table either still covers every combination or it visibly does not. Adding the same condition to a paragraph means rewriting the paragraph and trusting that the rewrite is still exhaustive, which is precisely the trust Chapter 5's taxonomy argued natural language cannot support once a sentence is doing more than one job.
 
 ## 7.5 How the levels reference each other
 
-The three levels are not independent documents that happen to share a repository. Level 2 cites the error codes Level 1 declared, as the withdrawal decision table just did. Level 1 operates inside the boundaries Level 0 set, never importing a concrete adapter, never representing money as a float. And nothing at any level restates what an outer level already said — the decision table does not repeat that money is represented as integer cents, because that is `SPEC-ARCH-000`'s business, cited by reference rather than duplicated by habit.
+The three levels are not independent documents that happen to share a repository. Level 2 cites the error codes Level 1 declared, as the withdrawal decision table just did. Level 1 operates inside the boundaries Level 0 set, never importing a concrete adapter, never representing money as a float. In the nine-section template of Chapter 9, Level 1 is a module specification's Data Model, Invariants, and Failure Matrix sections and Level 2 is its State Rules section, so the two levels usually share one file and are still read as separate things. And nothing at any level restates what an outer level already said — the decision table does not repeat that money is never a floating-point value, because that is `SPEC-ARCH-000`'s business, cited by reference rather than duplicated by habit.
 
-This is what answers the opening scenario's actual question: what should an agent read for a given task? The rule is to read outward from the operation the task touches, not inward from the top of the tree. A task confined to one operation's edge cases — the fraud-suspension behavior the engineer wanted — reads that operation's Level 2 document in full, its module's Level 1 document for the error vocabulary and data shapes it is allowed to use, and `SPEC-ARCH-000` once, briefly, to confirm the change does not cross a boundary it should not. It does not read Billing's contracts, Ledger's state machines, or Checkout's decision tables, because none of them constrain an operation inside Accounts, and an agent that reads them anyway is exposed to exactly the failure mode from the opening scenario: material with no bearing on the task, sitting in context, available to be misapplied.
+This is what answers the opening scenario's actual question: what should an agent read for a given task? The rule is to read outward from the operation the task touches, not inward from the top of the tree. A task confined to one operation's edge cases — the fraud-suspension behavior the engineer wanted — reads that operation's Level 2 material in full, its module's Level 1 material for the error vocabulary and data shapes it is allowed to use, and `SPEC-ARCH-000` once, briefly, to confirm the change does not cross a boundary it should not. It does not read Billing's contracts, Ledger's state machines, or Checkout's decision tables, because none of them constrain an operation inside Accounts, and an agent that reads them anyway is exposed to exactly the failure mode from the opening scenario: material with no bearing on the task, sitting in context, available to be misapplied.
 
 Chapter 11 turns this reading rule into a concrete context budget — what an agent instruction file should load for a given class of task, and what it should leave on disk unless asked for. The three levels are what make that budget possible to write down at all: without them, "read what's relevant" has no mechanical definition, because relevance was never structural, only a property a human happened to hold in their head while skimming. With them, relevance is a function of which level a task's boundary sits at, and an agent — or a reviewer — can compute it without having read all four hundred pages first.
 
-Rerun the opening scenario with the levels in place and the failure disappears without anyone having to trust the agent to exercise better judgment. The fraud-suspension task declares, in its own ticket, that it touches `specs/modules/accounts/withdrawal.md` — the file holding `SPEC-ACCT-003` — and nothing else. The agent instruction file's routing rule, which Chapter 11 writes out in full, resolves that declaration to exactly three reads: `SPEC-ARCH-000` for the boundary check, the Accounts module's Level 1 document for its error vocabulary, and the withdrawal operation's Level 2 decision table, where the new `SUSPENDED` outcome actually belongs. Billing's contracts never enter context, so there is nothing left for the agent to misapply a naming convention from, and the diff that comes back touches one file: the decision table this chapter just finished building.
+Rerun the opening scenario with the levels in place and the failure disappears without anyone having to trust the agent to exercise better judgment. The fraud-suspension task declares, in its own ticket, that it touches `specs/modules/accounts/SPEC-ACCT-003-withdrawal-authorization.md` and nothing else. The agent instruction file's routing rule, which Chapter 11 writes out in full, resolves that declaration to exactly three reads: `SPEC-ARCH-000` for the boundary check, the Level 1 sections of `SPEC-ACCT-003` for its error vocabulary, and the Level 2 decision table in the same file, where the new `SUSPENDED` outcome actually belongs. Billing's contracts never enter context, so there is nothing left for the agent to misapply a naming convention from, and the diff that comes back touches one file: the decision table this chapter just finished building.
 
 ## Key Takeaways
 
 - A specification is not one document but three nested levels: Level 0 architecture and boundaries, Level 1 contracts and data model, Level 2 state rules and edge cases, each answering a question at a different distance from any given task.
 - Level 0, `SPEC-ARCH-000`, states the dependency rule and the allowed contents of each architectural layer, is true for the whole repository at once, and stays short because every task reads it.
-- Level 1 replaces primitive types with value objects so invariants are enforced by construction, and pairs every operation with a Failure Modes Matrix built by walking its dependencies, its business rules, and its input contract systematically rather than by guessing.
+- Level 1 replaces primitive types with value objects so invariants are enforced by construction, and pairs every operation with a Failure Matrix built by walking its dependencies, its business rules, and its input contract systematically rather than by guessing.
 - Level 2 replaces conditional prose with a decision table, which can be checked for completeness — every combination has a row — and consistency — no two rows contradict each other — in a way a paragraph cannot be checked at all.
-- A decision table cites the error vocabulary its module's Level 1 document already declared rather than inventing new outcome names, and it states its evaluation order explicitly rather than leaving precedence to be inferred from row position.
+- A decision table cites the error vocabulary its module's Level 1 document already declared rather than inventing new outcome names, and it states explicitly whether its rows are mutually exclusive or evaluated in order, rather than leaving precedence to be inferred from row position.
 - The levels reference each other outward — Level 2 cites Level 1's codes, Level 1 respects Level 0's boundaries — and nothing at an inner level restates what an outer level already settled.
 - An agent, or a reviewer, should read outward from the operation a task touches: that operation's Level 2, its module's Level 1, and Level 0 once for boundary confirmation — never every level of every module regardless of what the task actually changes.
 
@@ -1254,7 +1262,7 @@ The file is two thousand one hundred lines long, and it changes almost every wee
 
 The problem surfaces the month a coding agent is asked to regenerate the fee-calculation module after the gateway migration, and it is handed `checkout-core.md` as its authoritative source, because that is the only document that mentions fees. The agent reads two thousand lines to find the two hundred it needs, and in the process picks up the fraud thresholds, the shipping rates, and the UI copy as context it has no way to know is irrelevant to the task. The regenerated module comes back with a fraud-adjacent comment nobody asked for, referencing a threshold from a section the agent had no business reading, because nothing in the document told it where its job ended and someone else's began.
 
-`checkout-core.md` has, by any honest count, at least five reasons to change, owned by four different teams. Robert C. Martin named this failure for object-oriented classes forty years before it started happening to Markdown files, and the principles he named it with turn out to transfer with almost no adjustment.
+`checkout-core.md` has, by any honest count, at least five reasons to change, owned by four different teams. Robert C. Martin named this failure for object-oriented classes more than twenty years before it started happening to Markdown files. It is one of five principles he collected, two of them from earlier work by Bertrand Meyer and Barbara Liskov, under an acronym Michael Feathers coined, and all five turn out to transfer with almost no adjustment.
 
 ## 8.1 Single Responsibility Spec
 
@@ -1262,7 +1270,7 @@ The problem surfaces the month a coding agent is asked to regenerate the fee-cal
 
 `checkout-core.md` violates the principle five times over. The fix is not to shrink the file with better prose; it is to split it along its actual reasons to change, which is a different exercise from splitting it along its section headings. Registration validation moves to Identity's module, because Identity owns the reason that section changes. Fee calculation moves to a Payments module, fraud thresholds to a Fraud module, shipping rates to an Inventory-adjacent Logistics module. What remains under `checkout-core.md` is the orchestration that is actually checkout's own responsibility: the sequence in which these modules are called and what the till does with each one's result.
 
-The rule of thumb that keeps the split honest is one this book has already named without deriving it: no atomic specification exceeds three hundred lines of Markdown. Chapter 9 works out the token arithmetic behind that number in detail; the reasoning behind it belongs here, because the 300-Line Rule is a symptom check for Single Responsibility rather than an independent constraint. A file that is honestly about one reason to change rarely needs three hundred lines to say so — `SPEC-ACCT-003`'s contract from Chapter 3 took under a hundred words for six clauses. A file pushing past the limit is very often a file where a second responsibility has quietly moved in, the way the fraud thresholds moved into `checkout-core.md` one convenient edit at a time, and the length is the first symptom a reviewer can catch mechanically, before reading closely enough to notice the second responsibility by name.
+The rule of thumb that keeps the split honest is one this book has already named without deriving it: no atomic specification exceeds three hundred lines of Markdown. Chapter 9 works out the token arithmetic behind that number in detail; the reasoning behind it belongs here, because the 300-Line Rule is a symptom check for Single Responsibility rather than an independent constraint. A file that is honestly about one reason to change rarely needs three hundred lines to say so — `SPEC-ACCT-003`'s contract from Chapter 3 took under a hundred words for five clauses. A file pushing past the limit is very often a file where a second responsibility has quietly moved in, the way the fraud thresholds moved into `checkout-core.md` one convenient edit at a time, and the length is the first symptom a reviewer can catch mechanically, before reading closely enough to notice the second responsibility by name.
 
 Notice what the test is not. It is not a word count applied blindly, and a specification that pads itself with scenario-setting and cross-references to stay under three hundred lines while still mixing five domains has not satisfied the principle; it has only gamed the symptom. The real test is the one the principle states directly: name the actors who could ask for a change to this document, and if the honest answer is more than one — Fraud wants a new threshold, Payments wants a new fee tier, Product wants new copy — the document has more than one responsibility regardless of its length, and length is only useful as the cheap, mechanical proxy that catches most violations without requiring a reviewer to interview four teams every time a file grows.
 
@@ -1270,34 +1278,45 @@ The organizational payoff is the part engineers underestimate until they have li
 
 ## 8.2 Open/Closed Spec
 
-**A specification should be open to extension and closed to modification.** In code, this principle asks you to add behavior through new classes rather than by editing an existing one everyone depends on. In a specification, it asks the same question about the document itself: when the business wants a new capability, does it require rewriting a stable core, or does it require writing a new document that plugs into a boundary the core already declared?
+**A specification should be open to extension and closed to modification.** Bertrand Meyer stated the principle for software modules in 1988. In code, this principle asks you to add behavior through new classes rather than by editing an existing one everyone depends on. In a specification, it asks the same question about the document itself: when the business wants a new capability, does it require rewriting a stable core, or does it require writing a new document that plugs into a boundary the core already declared?
 
-`SPEC-PAY-042` from Chapter 6 is already built to make the right answer easy. Its normative constraints name a specific set of channels — email by default, SMS and push on opt-in — through a `channel` field the schema already enumerates. Adding a fourth channel, say an in-app inbox message, does not require reopening the core notification constraints, the delivery state machine, or the payload schema at all. It requires a new, small specification — `SPEC-PAY-042a`, say, or a subsection scoped to the in-app channel — that declares itself a subscriber to the same `TransactionNotificationEvent` the core already emits, states its own delivery rules, and leaves N-1 through N-5 untouched. The core is closed: nobody needed permission to touch `SPEC-PAY-042`'s existing sections, and nobody's review of the SMS channel needs to re-examine the email path it never mentions. The system is open: the event contract was designed with exactly the surface a new subscriber needs and nothing it doesn't.
+`SPEC-PAY-042` from Chapter 6 is already built to make the right answer easy. Its normative constraints name a specific set of channels — email by default, SMS and push on opt-in — through a `channel` field the schema already enumerates. Adding a fourth channel, say an in-app inbox message, does not require rewriting the timing constraint, the preference rule, the retry rule, or the delivery state machine. It requires one additive edit at the extension point the core declared, a new value in the `channel` enumeration and its mention in N-3, released as a minor version. Everything specific to the new channel arrives as a new, small specification with its own identifier in the Payments domain, which declares itself a subscriber to the same `TransactionNotificationEvent` the core already emits, states its own delivery rules, and leaves N-1, N-2, N-4, and N-5 untouched. The core is closed: nobody rewrote an existing rule in `SPEC-PAY-042`, and nobody's review of the in-app channel needs to re-examine the email path it never mentions. The system is open: the event contract was designed with exactly the surface a new subscriber needs and nothing it doesn't.
 
-The discipline this requires up front is naming the extension points before you need them, in the same way a well-designed abstract class names its extension methods before a second implementation exists. A core specification earns the label "closed" only if its boundary is something other documents can attach to without negotiation — an event, a port, an enumerated field with room to grow. A core specification that has no declared extension point is not closed in the principle's sense; it is merely unfinished, and the first new requirement that arrives will not extend it, it will reopen it, because there was never anywhere else for the new rule to go.
+The discipline this requires up front is naming the extension points before you need them, in the same way a well-designed abstract class names its extension methods before a second implementation exists. A core specification earns the label "closed" only if its boundary is something other documents can attach to without negotiation — an event, a port, an enumerated field that grows by one additive value. A core specification that has no declared extension point is not closed in the principle's sense; it is merely unfinished, and the first new requirement that arrives will not extend it, it will reopen it, because there was never anywhere else for the new rule to go.
 
 That failure mode has a specific and costly shape worth naming here rather than waiting for Chapter 13. A core document that gets reopened for every extension eventually accumulates enough scar tissue — half-finished extension points, contradictory special cases bolted on under deadline — that engineers stop trusting it as the place changes belong, and start making the actual change in code instead, quietly, because editing the document has become slower and riskier than editing the implementation. The document keeps existing. It stops being read. Chapter 13 names that condition the Zombie Spec, and Open/Closed is the principle whose absence produces it: a spec with no extension points is a spec its own team eventually routes around.
 
 ## 8.3 Liskov Substitution for Specs
 
-Chapter 3 stated the substitution rule for a single operation's contract: an implementation may accept more than its precondition requires and guarantee more than its postcondition promises, but never less of either. The same rule governs a port with more than one adapter behind it, and it is worth restating at that scale because the failure mode changes shape when a second implementation enters the picture.
+The substitution principle is Barbara Liskov's, first stated in 1987 for subtypes. Chapter 3 stated the substitution rule for a single operation's contract: an implementation may accept more than its precondition requires and guarantee more than its postcondition promises, but never less of either. The same rule governs a port with more than one adapter behind it, and it is worth restating at that scale because the failure mode changes shape when a second implementation enters the picture.
 
 `PaymentGatewayPort` is the abstraction Meridian's Payments module defines so that Checkout never has to know whether a charge is routed through one processor or another.
 
 **Operation:** `charge(order_id: OrderId, amount: Money, idempotency_key: IdempotencyKey) -> ChargeResult`
 
+**Preconditions**
+- P-1: `amount.cents > 0`
+
+**Postconditions**
+- Q-1: On success, exactly one charge of `amount` exists for `order_id`.
+- Q-2: On any failure, no charge exists for this call.
+
 **Invariants**
 - I-1: A `charge` call carrying an `idempotency_key` already seen within the preceding 60 seconds **MUST** return the original result without creating a second charge.
+
+**Errors**
+- `CHARGE_DECLINED` when the provider refuses the charge.
+- `GATEWAY_TIMEOUT` when the provider does not answer within the port's time budget.
 
 **Forbidden for any adapter**
 - An adapter **MUST NOT** require a parameter beyond those the port declares.
 - An adapter **MUST NOT** narrow the 60-second idempotency window stated in I-1.
 
-Three adapters — Stripe, Adyen, and a test double used in CI — implement this port, and the principle says exactly what freedom each one has. An adapter may guarantee more: a provider whose infrastructure happens to support a five-minute idempotency window may keep it, because every caller relying on the promised 60 seconds still gets at least that. An adapter may accept more: a provider that tolerates a slightly malformed `idempotency_key` gracefully is free to. What no adapter may do is guarantee less. An adapter that only deduplicates within 10 seconds has silently broken every caller that trusted I-1, and the break is invisible exactly where it matters most — nothing in `PaymentGatewayPort`'s own text changed, so a reviewer reading the port's specification would have no reason to suspect that one of its three implementations quietly violates it.
+Three adapters — one for the primary payment provider, one for the fallback payment provider, and a test double used in CI — implement this port, and the principle says exactly what freedom each one has. An adapter may guarantee more: a provider whose infrastructure happens to support a five-minute idempotency window may keep it, because every caller relying on the promised 60 seconds still gets at least that. An adapter may accept more: a provider that tolerates a slightly malformed `idempotency_key` gracefully is free to. What no adapter may do is guarantee less. An adapter that only deduplicates within 10 seconds has silently broken every caller that trusted I-1, and the break is invisible exactly where it matters most — nothing in `PaymentGatewayPort`'s own text changed, so a reviewer reading the port's specification would have no reason to suspect that one of its three implementations quietly violates it.
 
 That invisibility is the specific failure Chapter 13 names Ghost Invariant: a rule stated once, in the abstraction everyone reads, and enforced nowhere for the one implementation that happens not to comply. The cure is not a longer sentence in the port's specification — I-1 is already unambiguous. It is a conformance test, run against every adapter, that calls `charge` twice with the same key inside the window and asserts one charge resulted; an invariant with no mechanical enforcer per adapter, Chapter 3 already argued, is worse than no invariant, because it produces the confident and false belief that all three adapters agree.
 
-The same reasoning runs in the other direction, and it is the direction engineers more often miss, because a strengthened guarantee looks like a strict improvement until a caller starts depending on it. Suppose the test double used in CI happens to make `charge` synchronous and immediately consistent, guaranteeing more than the port promises. A test suite written against the double, and passing, can quietly come to assume synchronous consistency nowhere near I-1 actually promises it, and that suite will pass every day in CI while the assumption it encodes is false the moment the same code runs against Stripe or Adyen in production. The substitution rule protects callers against an adapter that promises less. It does nothing to protect a test suite against an adapter that, by promising more, taught the suite to expect something the contract never committed to — which is why a conformance suite must run against every adapter, the double included, and never let the double's extra generosity stand in for a genuine cross-adapter guarantee.
+The same reasoning runs in the other direction, and it is the direction engineers more often miss, because a strengthened guarantee looks like a strict improvement until a caller starts depending on it. Suppose the test double used in CI happens to make `charge` synchronous and immediately consistent, guaranteeing more than the port promises. A test suite written against the double, and passing, can quietly come to assume synchronous consistency nowhere near I-1 actually promises it, and that suite will pass every day in CI while the assumption it encodes is false the moment the same code runs against either real provider in production. The substitution rule protects callers against an adapter that promises less. It does nothing to protect a test suite against an adapter that, by promising more, taught the suite to expect something the contract never committed to — which is why a conformance suite must run against every adapter, the double included, and never let the double's extra generosity stand in for a genuine cross-adapter guarantee.
 
 ## 8.4 Interface Segregation Spec
 
@@ -1317,7 +1336,7 @@ Here is the violation, drawn from an early draft of `SPEC-BILL-017`, Meridian's 
 
 The corrected form inverts the dependency: "The use case computes the tax record for the upgrade and delegates it to `TaxRecordPersistencePort.save(TaxRecord)`." `SPEC-BILL-017` now depends on an abstraction it defines — the port — rather than on Postgres, and a separate, low-level specification for the Postgres adapter depends on that same abstraction from the other side. Both documents point at the port; neither points at the other.
 
-The test for whether a sentence belongs in the high-level document or the adapter document is the one Chapter 3 already gave for postconditions, applied here to specifications instead of single operations: would this clause have to change if the team swapped the persistence technology? "The use case delegates the tax record to `TaxRecordPersistencePort.save`" survives a Postgres-to-DynamoDB migration untouched, because it never named Postgres. "Save the result with an UPSERT query" does not survive, because UPSERT is a SQL concept a document store does not share, and a sentence that breaks the moment an unrelated infrastructure decision changes was never a business rule to begin with — it was an implementation detail that had wandered into the wrong document and acquired the authority of one by sitting there long enough. This is the same shape as `SPEC-ARCH-000`'s dependency rule from Chapter 7, applied one level down from architecture to a single use case, and Chapter 13 names its violation Domain Leakage: infrastructure detail migrating into a document whose only job was to state a business rule, which is exactly what makes the rule impossible to reuse the day someone needs the same tax calculation from a CLI tool or a batch job that has no Postgres connection at all.
+The test for whether a sentence belongs in the high-level document or the adapter document is the one Chapter 3 already gave for postconditions, applied here to specifications instead of single operations: would this clause have to change if the team swapped the persistence technology? "The use case delegates the tax record to `TaxRecordPersistencePort.save`" survives a migration from Postgres to a document store untouched, because it never named Postgres. "Save the result with an UPSERT query" does not survive, because the table name and the SQL statement are Postgres artifacts a document store does not have, and a sentence that breaks the moment an unrelated infrastructure decision changes was never a business rule to begin with — it was an implementation detail that had wandered into the wrong document and acquired the authority of one by sitting there long enough. This is the same shape as `SPEC-ARCH-000`'s dependency rule from Chapter 7, applied one level down from architecture to a single use case, and Chapter 13 names its violation Domain Leakage: infrastructure detail migrating into a document whose only job was to state a business rule, which is exactly what makes the rule impossible to reuse the day someone needs the same tax calculation from a CLI tool or a batch job that has no Postgres connection at all.
 
 ## 8.6 Summary
 
@@ -1331,7 +1350,7 @@ Each principle targets a different way a specification's structure can quietly f
 | Interface Segregation | Role-specific schema views, scoped to what one task actually touches | Modal Mush |
 | Dependency Inversion | High-level specs depend on ports they define, never on a named database or protocol | Domain Leakage |
 
-The five rows are not independent tips. They are the same underlying discipline — a specification's boundaries should match the boundaries of what actually changes together, and nothing on either side of a boundary should have to know what is on the other — applied to five different places that discipline tends to erode first: the file, the extension point, the substitutable implementation, the interface surface, and the dependency direction. `checkout-core.md`, at the top of this chapter, violated all five at once, which is not a coincidence; a document that accretes responsibilities past the point of Single Responsibility is usually already leaking domain details, hard-coding channels instead of declaring extension points, and handing every reader — human or agent — far more surface than the task in front of them required.
+The five rows are not independent tips. They are the same underlying discipline — a specification's boundaries should match the boundaries of what actually changes together, and nothing on either side of a boundary should have to know what is on the other — applied to five different places that discipline tends to erode first: the file, the extension point, the substitutable implementation, the interface surface, and the dependency direction. `checkout-core.md`, at the top of this chapter, violated the first of them five times over and was on its way to violating the rest, which is not a coincidence; a document that accretes responsibilities past the point of Single Responsibility is usually already leaking domain details, hard-coding channels instead of declaring extension points, and handing every reader — human or agent — far more surface than the task in front of them required.
 
 ## Key Takeaways
 
@@ -1346,7 +1365,7 @@ The five rows are not independent tips. They are the same underlying discipline 
 
 # Chapter 9: Naming, Structure, and Size of a Spec
 
-Picture a release readiness meeting at Meridian where someone asks a question that should have a one-word answer: "Which spec is current for tiered subscription upgrades?" Three people answer at once, and no two answers match. The engineer who built the feature points to a Google Doc titled "Subscription Upgrade — Design v3," last edited eight months ago, before two rounds of scope changes that never made it back into the document. The product manager points to a Confluence page called "Billing Tiers Overview," which states the business rule correctly but has never mentioned an error code in its life. The on-call engineer, the one who actually has to answer a page about this feature at two in the morning, points to a file in the repository, `specs/modules/billing/upgrade.md`, and admits that it has not been updated since before the feature's last two production incidents.
+Picture a release readiness meeting at Meridian where someone asks a question that should have a one-word answer: "Which spec is current for tiered subscription upgrades?" Three people answer at once, and no two answers match. The engineer who built the feature points to a shared document titled "Subscription Upgrade — Design v3," last edited eight months ago, before two rounds of scope changes that never made it back into the document. The product manager points to a wiki page called "Billing Tiers Overview," which states the business rule correctly but has never mentioned an error code in its life. The on-call engineer, the one who actually has to answer a page about this feature at two in the morning, points to a file in the repository, `specs/modules/billing/SPEC-BILL-017-tiered-subscription-upgrade.md`, and admits that it has not been updated since before the feature's last two production incidents.
 
 All three documents are, in some sense, real. None of them is authoritative, because authority was never assigned to any single one of them, and a specification with no fixed location, no stable identity, and no way to tell a stale copy from a current one is not a specification a team can build a discipline around — it is three opinions wearing the same subject line. The meeting spends its first fifteen minutes reconciling the three documents by hand before it can spend a single minute discussing whether the release is actually ready.
 
@@ -1358,9 +1377,9 @@ Every specification in this book carries an identifier of the form `SPEC-<DOMAIN
 
 The identifier, once assigned, is immutable in two distinct senses, and both matter. First, the pairing between an ID and its subject never changes: `SPEC-PAY-042` will mean "Transaction Confirmation Notifications" for as long as the document exists in any form, including deprecated. Nobody repurposes an old ID for an unrelated new specification, the way nobody reissues a retired jersey number to a different player on the same team — the number carries history, and reusing it would make every old reference ambiguous. Second, and just as important, retiring a specification retires its number along with it: the next new specification in the Payments domain gets the next number in the sequence, never a second attempt at an old one, even if the old one was deprecated the same week it was written. An identifier is a permanent name for a permanent slot in history, not a reusable label.
 
-That permanence is what makes section addressing possible, and section addressing is the payoff that justifies the whole scheme. `SPEC-PAY-042 §3` names one thing, forever, as long as the document's section numbering does not change — and 9.4 fixes that numbering for the whole manuscript specifically so it never has to. A review comment, a commit message, or a failed test can cite `SPEC-ACCT-003 §4` the way a legal brief cites a section of a statute, and the citation stays valid across every future edit to the surrounding prose, because the target is a number, not a sentence someone might rephrase.
+That permanence is what makes section addressing possible, and section addressing is the payoff that justifies the whole scheme. `SPEC-PAY-042 §3` names one thing, forever, as long as the document's section numbering does not change — and 9.4 fixes that numbering for the whole book specifically so it never has to. A review comment, a commit message, or a failed test can cite `SPEC-ACCT-003 §4` the way a legal brief cites a section of a statute, and the citation stays valid across every future edit to the surrounding prose, because the target is a number, not a sentence someone might rephrase.
 
-The numbering also gives a reviewer a mechanical way to reject a bad citation, which prose references never allowed. "See the withdrawal rules" could mean the contract, the decision table, or the whole document, and a reader has to guess which; "`SPEC-ACCT-003 §6`" means exactly the decision table and nothing else, and a reviewer who receives a pull request citing `§6` for a change that actually touches the contract in `§4` can say so without opening either document, because the mismatch is visible in the citation alone. I have watched teams adopt numbered citations for exactly this reason after nothing else about their review process changed: the numbers make a wrong reference embarrassing to leave uncorrected, in a way a vague pointer to "the spec" never was.
+The numbering also gives a reviewer a mechanical way to reject a bad citation, which prose references never allowed. "See the withdrawal rules" could mean the contract, the decision table, or the whole document, and a reader has to guess which; "`SPEC-ACCT-003 §6`" means exactly the decision table and nothing else, and a reviewer who receives a pull request citing `§6` for a change that actually touches the contract in `§4` can say so without opening either document, because the mismatch is visible in the citation alone. Picture a team that adopts numbered citations and changes nothing else about its review process: the numbers make a wrong reference embarrassing to leave uncorrected, in a way a vague pointer to "the spec" never was.
 
 Numbers scoped per domain rather than assigned globally also keep the registry itself from becoming a second thing to argue about. A global counter shared across every domain would mean two teams racing to claim the next number, and a merge conflict on the registry itself the moment both specifications land in the same week. A counter scoped to `PAY`, to `ACCT`, to `BILL`, means Payments and Accounts can each mint their next identifier without coordinating with anyone outside their own domain, and the only shared resource is the domain code itself, which changes rarely enough that assigning a new one is worth an actual conversation.
 
@@ -1388,9 +1407,9 @@ supersedes: []
 ---
 ```
 
-`id` and `title` restate the identifier and its human-readable name, redundantly with the filename, on purpose — a redundancy a linter can check and flag the moment the two drift apart, which is cheaper than trusting every future editor to keep a filename and a heading in sync by hand. `version` follows the semantic versioning discipline Chapter 12 develops in full; for now, note only that it exists and that it is not the same number as the file's Git revision count. `status` names where the document sits in its lifecycle, which 9.7 takes up next. `owner` names the team or guild empowered to approve a change, resolving Chapter 8's Single Responsibility question — who may legitimately request an edit — into a single machine-readable field rather than an assumption a new hire has to learn from a hallway conversation. `depends_on` lists the identifiers this specification assumes without restating, such as `SPEC-ARCH-000`'s dependency rule, which lets a tool build the actual dependency graph across the whole `specs/` tree instead of inferring it from prose cross-references. `supersedes` names any specification this one formally replaces, which matters the moment a domain reorganizes and an old ID needs a documented successor rather than a silent disappearance.
+`id` and `title` restate the identifier and its human-readable name, redundantly with the filename, on purpose — a redundancy a linter can check and flag the moment the two drift apart, which is cheaper than trusting every future editor to keep a filename and a heading in sync by hand. `version` follows the semantic versioning discipline Chapter 12 develops in full; for now, note only that it exists and that it is not the same number as the file's Git revision count. `status` names where the document sits in its lifecycle, which 9.7 takes up. `owner` names the team or guild empowered to approve a change, resolving Chapter 8's Single Responsibility question — who may legitimately request an edit — into a single machine-readable field rather than an assumption a new hire has to learn from a hallway conversation. `depends_on` lists the identifiers this specification assumes without restating, such as `SPEC-ARCH-000`'s dependency rule, which lets a tool build the actual dependency graph across the whole `specs/` tree instead of inferring it from prose cross-references. `supersedes` names any specification this one formally replaces, which matters the moment a domain reorganizes and an old ID needs a documented successor rather than a silent disappearance.
 
-The header answers the release meeting's question directly. `status: active` and `version: 1.2.0`, read off the one canonical file at the one canonical path, are the entire answer — no Google Doc, no Confluence page, and no argument about which one is more recently edited, because only one of the three was ever the specification in the first place.
+The header answers the release meeting's question directly. `status: active` and `version: 1.2.0`, read off the one canonical file at the one canonical path, are the entire answer — no shared document, no wiki page, and no argument about which one is more recently edited, because only one of the three was ever the specification in the first place.
 
 ## 9.4 The nine mandatory sections
 
@@ -1410,35 +1429,47 @@ A Clean Spec has a fixed shape: nine sections, always present, always in this or
 
 Every section heading is mandatory even when its content is thin, for the reason Chapter 3 gave for the Errors heading in a contract block: a missing `Open Questions` section is not the same as a specification with no open questions, it is a specification whose author never checked, and the difference is invisible unless the heading is required to be there, even to say `None at this time`. A specification is permitted to write `None` under a section. It is not permitted to omit the section, because an omitted section cannot be distinguished, by any reader or any tool, from a section nobody thought to write.
 
-Two sections deserve a word beyond the table, because they have not appeared by name until now. **Test Requirements** is where a specification states what its derived suite must cover before any test exists — one entry per decision-table row from §6, one property per invariant from §4, one boundary case per schema bound from §3 — so that Chapter 10's transcription has a checklist to transcribe against rather than an implicit expectation someone has to reconstruct. **Open Questions** is where an honestly incomplete specification says so: "We do not yet know whether a refund on a stacked discount should also reverse the loyalty points earned" belongs here, in the document, rather than nowhere, because a reviewer who can see the gap can raise it, and an agent that reads this section before writing code has a stated reason to stop and ask instead of silently picking an answer the way Chapter 2 described a generator doing with every silence it is handed.
+The template has one declared exception. A Level 0 architecture specification such as `SPEC-ARCH-000` governs no single operation, so it has no data model, failure matrix, or state rules of its own to state. It keeps the three sections Chapter 7 showed — Dependency Rule, Allowed Components per Layer, Technology Constraints — and numbers its `N-` statements straight through them. Every other specification in the tree carries all nine.
+
+Two sections deserve a word beyond the table, because no chapter so far has shown either one filled in. **Test Requirements** is where a specification states what its derived suite must cover before any test exists — one entry per decision-table row from §6, one property per invariant from §4, one boundary case per schema bound from §3 — so that Chapter 10's transcription has a checklist to transcribe against rather than an implicit expectation someone has to reconstruct. **Open Questions** is where an honestly incomplete specification says so: "We do not yet know whether a refund on a stacked discount should also reverse the loyalty points earned" belongs here, in the document, rather than nowhere, because a reviewer who can see the gap can raise it, and an agent that reads this section before writing code has a stated reason to stop and ask instead of silently picking an answer the way Chapter 2 described a generator doing with every silence it is handed.
 
 ## 9.5 The 300-Line Rule
 
-Chapter 8 named the number without deriving it; here is the arithmetic. A line of Clean Spec Markdown — normative prose, a schema fragment, a table row — runs, in practice, between roughly four and eight tokens per word and six to twelve words per line once code and table cells are averaged in, which puts a single line in the neighborhood of forty to seventy tokens. Three hundred lines lands a specification at roughly twelve to twenty thousand tokens, comfortably inside a generation context window with substantial room left for the agent instruction file, the relevant portions of Level 0 and Level 1 documents Chapter 7 described reading outward from a task, and the code the agent is about to produce or revise.
+Chapter 8 named the number without deriving it; here is the arithmetic. English prose costs a language model roughly 1.3 tokens per word, and the denser notation in a specification — schema fragments, identifiers, table rows — pushes that toward 2. A specification is not wall-to-wall prose, either: once headings, blank lines, and short schema lines are averaged in with long normative sentences, a line carries somewhere between ten and twenty-five words. That puts a line at roughly fifteen to fifty tokens, and three hundred lines at roughly five to fifteen thousand tokens.
 
-The number is not precise because precision is not the point; the point is the order of magnitude. A specification at three hundred lines leaves a generator room to think. A specification at twelve hundred lines — four times the limit — does not leave four times less room; because context windows are finite and shared with everything else a task needs, it can leave no usable room at all, forcing either a truncation that silently drops sections or a context so crowded that Chapter 2's lost-in-the-middle effect starts discarding the constraints in the center of the document regardless of how well-written they are. The limit is a budget stated in a unit engineers can count without a tokenizer running in their head, standing in for a budget that is really about attention, not disk space.
+The number is not precise because precision is not the point; the point is the order of magnitude, and that order of magnitude is small next to a context window. The window is not the constraint. A specification at twelve hundred lines — four times the limit — still fits, alongside the agent instruction file, the Level 0 and Level 1 material Chapter 7 described reading outward from a task, and the code the agent is about to revise. The limit rests on four other costs, and none of them shrinks as windows grow. The first is attention: every constraint in context competes with every other, and Chapter 2's lost-in-the-middle effect means the constraints in the center of a long document are the ones honored most weakly, regardless of how well-written they are. The second is regeneration cost: a specification is the unit an agent regenerates against, so a document four times the size means four times the code rebuilt and re-gated for a one-row change. The third is human review: a reviewer reads three hundred lines in one sitting and holds them in mind, while a reviewer handed twelve hundred approves the diff without reading the document it changes. The fourth is the unit itself: a document that long almost never describes one thing. The limit is a budget stated in a unit engineers can count without a tokenizer running in their head, standing in for a budget that is really about attention, not disk space.
 
 When a specification outgrows the limit, the correct response is never to compress the prose until it fits; that trades length for ambiguity, which is a worse trade than the one it solves. The correct response is Chapter 8's Single Responsibility question, asked again: what are the actual, separate reasons this document is growing? A specification that has grown past three hundred lines because one operation genuinely has nine failure modes and a twelve-row decision table is a specification that is honestly large, and the fix is to extract a companion document — a second `SPEC-<DOMAIN>-<NNN>` for the sub-concern, cross-referenced by `depends_on` — rather than to shrink the prose describing nine failure modes down to six. A specification that has grown past the limit because it quietly absorbed a second domain's rules, the way `checkout-core.md` absorbed fraud thresholds in Chapter 8's opening scenario, is not honestly large; it is a Single Responsibility violation wearing a length problem as a symptom, and the fix is the split Chapter 8 already walked through, not a page budget.
 
 ## 9.6 Numbering normative statements
 
-Three prefixes, fixed for the whole manuscript, and each one now has a canonical home in the nine-section template. `N-` numbers the RFC 2119 statements in §2, as Chapter 5 introduced for the notification sentence. `P-`, `Q-`, and `I-` number preconditions, postconditions, and invariants respectively, living in §4 as part of an operation's contract, as Chapter 3 introduced for `withdraw`. Every number restarts at `1` within its own section and its own document — `SPEC-PAY-042 N-1` and `SPEC-ACCT-003 N-1` are different statements in different documents, and the full citation always carries the specification's identifier alongside the clause number for exactly that reason.
+Four prefixes, fixed for the whole book, and each one now has a canonical home in the nine-section template. `N-` numbers the RFC 2119 statements in §2, as Chapter 5 introduced for the notification sentence. `P-`, `Q-`, and `I-` number preconditions, postconditions, and invariants respectively, living in §4 as part of an operation's contract, as Chapter 3 introduced for `withdraw`. Every prefix restarts at `1` within its own document — `SPEC-PAY-042 N-1` and `SPEC-ACCT-003 N-1` are different statements in different documents, and the full citation always carries the specification's identifier alongside the clause number for exactly that reason.
 
 The discipline behind the numbering is the one Chapter 3 stated first and every chapter since has depended on without repeating the argument: an unnumbered rule cannot be cited, and an uncitable rule cannot be traced from a review comment to a test to a commit message to a bug report. Numbering is not a formatting preference. It is the mechanism that makes every other traceability claim in this book — a test named after `Q-2`, a commit implementing `N-3`, a linter checking that `I-1` has a conformance test — actually work, because all of them resolve to the same fixed address every time.
 
 ## 9.7 Status lifecycle
 
-The `status` field in a specification's header moves through four values in order: `draft`, while the document is still being written and before it governs any code that ships; `review`, once a draft is complete and is undergoing the approval its `owner` field requires; `active`, once approved and governing shipped behavior; and `deprecated`, once a replacement specification — named in the successor's `supersedes` field — has taken over its responsibilities.
+The `status` field in a specification's header moves through four values in order: `draft`, while the document is still being written and before it governs any code that ships; `review`, once a draft is complete and is undergoing the approval its `owner` field requires; `active`, once approved and governing shipped behavior; and `deprecated`, once a replacement specification — named in the successor's `supersedes` field — has taken over its responsibilities, or the behavior it governs has been removed.
 
 The lifecycle is worth naming here because the header makes it queryable, not because this chapter is the place to build the machinery around it. A specification's status is not a comment for humans to notice; it is a field a CI job can read, to block a deployment that depends on a `draft` specification, or to flag an `active` specification with no test requirements met, or to warn when a `deprecated` document is still the target of a `depends_on` reference somewhere else in the tree. Chapter 12 builds that machinery out in full, along with the review flow that moves a document from one status to the next and the drift detection that catches a specification whose status says `active` while its code has quietly stopped matching it.
 
-The four values are also an ordering, not just a set, and the ordering matters more than it looks like it should. A document never jumps from `draft` straight to `active`, because that would mean code shipped against a specification nobody outside its author had approved — the exact gap Chapter 4's Golden Rule depends on nobody leaving open. And a document never moves backward from `deprecated` to `active` without a new version number and a fresh pass through `review`, because reviving an old specification's authority without re-examining it is how a rule everyone agreed was obsolete quietly governs a system again. The lifecycle is a one-way progression with exactly one permitted exception — a `draft` can be abandoned and never reach `review` at all, which is a perfectly normal outcome for a specification the team decided, on reflection, it did not need.
+The four values are also an ordering, not just a set, and the permitted moves between them are few enough to list. The table below is the whole lifecycle; a transition that is not in it is not allowed.
+
+| From | To | When |
+| :--- | :--- | :--- |
+| `draft` | `review` | The author declares the document complete |
+| `review` | `active` | The `owner` approves it |
+| `review` | `draft` | The review rejects it or asks for changes |
+| `active` | `deprecated` | A successor names it in `supersedes`, or the behavior it governs is removed |
+| `deprecated` | `review` | The team revives it, under a new version number |
+
+Two absences in that table carry the weight. A document never jumps from `draft` straight to `active`, because that would mean code shipped against a specification nobody outside its author had approved. And a document never moves from `deprecated` straight back to `active`: revival goes through `review` with a new version number, because reviving an old specification's authority without re-examining it is how a rule everyone agreed was obsolete quietly governs a system again. A `draft` the team decides, on reflection, it does not need is deleted before it reaches `review`, which is a perfectly normal outcome and needs no status of its own; its identifier stays retired, as 9.1 requires.
 
 ### What the convention buys, in total
 
 Put the six pieces of this chapter next to each other and they answer one question each, in a way the release meeting at the top of this chapter could not: identity, from 9.1, answers "what is this document permanently called." Location, from 9.2, answers "where does it live, unambiguously." The header, from 9.3, answers "is this the current version, and who may change it." The nine sections, from 9.4, answer "where in this document does a given kind of question get answered." The 300-Line Rule, from 9.5, keeps that answer fast to find by keeping the document small enough to read in full. And the lifecycle, from 9.7, answers "is this document's authority still in force." None of the six is sufficient alone — a permanent identifier attached to a document nobody can locate is no better than no identifier, and a fixed nine-section shape inside a document with no status field still leaves a team guessing whether it is looking at something current. Together they are the scaffolding the rest of this book has been assuming since Chapter 3 first cited a section number as though the convention already existed. It does, starting here.
 
-Return to the release meeting that opened this chapter with the convention in place instead of absent. `SPEC-BILL-017` lives at one path, has one identifier, and its header reads `status: active, version: 1.2.0`. There is no Google Doc to reconcile and no Confluence page to check against, because neither of them was ever the specification — they were commentary that grew up around a gap the convention in this chapter closes. The meeting gets its answer in the time it takes to open one file.
+Return to the release meeting that opened this chapter with the convention in place instead of absent. `SPEC-BILL-017` lives at one path, has one identifier, and its header reads `status: active, version: 1.2.0`. There is no shared document to reconcile and no wiki page to check against, because neither of them was ever the specification — they were commentary that grew up around a gap the convention in this chapter closes. The meeting gets its answer in the time it takes to open one file.
 
 ## Key Takeaways
 
@@ -1446,10 +1477,10 @@ Return to the release meeting that opened this chapter with the convention in pl
 - Every specification lives at exactly one path, `specs/modules/<domain>/<id>-<slug>.md`, with any companion schema beside it, so there is never a question of which of several documents is the real one.
 - A YAML header block states `id`, `title`, `version`, `status`, `owner`, `depends_on`, and `supersedes` in a form a script can check, turning "which spec is current" into a query instead of a meeting.
 - The nine mandatory sections — Scope, Normative Constraints, Data Model, Invariants, Failure Matrix, State Rules, Test Requirements, Open Questions, Changelog — are always present in that fixed order, even when a section's content is only the word "None," because an omitted section is indistinguishable from one nobody thought to write.
-- The 300-Line Rule is a budget for attention, not disk space, sized so a specification leaves a generator room to think alongside its architecture context and the code it is about to produce.
+- The 300-Line Rule is a budget for attention, not for the context window: three hundred lines is roughly five to fifteen thousand tokens, and the limit rests on attention dilution, regeneration cost, human reviewability, and the regeneration unit.
 - A specification that outgrows the limit honestly gets split into a companion document; one that outgrew the limit by quietly absorbing a second domain's rules has a Single Responsibility violation, not a length problem.
-- `N-`, `P-`, `Q-`, and `I-` are the only clause prefixes this manuscript uses, each restarting at 1 within its own document and section, and together they are what makes a citation, a test name, or a commit message resolve to exactly one sentence.
-- A specification's `status` moves through draft, review, active, and deprecated, and because the value lives in a machine-readable header, CI can enforce the lifecycle rather than trust a team to remember it.
+- `N-`, `P-`, `Q-`, and `I-` are the only clause prefixes this book uses, each restarting at 1 within its own document, and together they are what makes a citation, a test name, or a commit message resolve to exactly one sentence.
+- A specification's `status` moves through draft, review, active, and deprecated along an explicit table of permitted transitions, and because the value lives in a machine-readable header, CI can enforce the lifecycle rather than trust a team to remember it.
 
 
 # Part III: Verification, Validation, and Agentic Workflows {.unnumbered .part}
@@ -1476,35 +1507,52 @@ An invariant becomes a property test, and this is the case the discount scenario
 
 Chapter 3 named the problem with example-based tests directly: three assertions do not establish a property that must hold for every reachable state, and a generator that has learned to make tests pass will cheerfully satisfy three examples without implementing the rule those examples were supposed to illustrate — which is precisely what the hardcoded branch in this chapter's opening scenario did.
 
-The fix is to stop writing examples and start writing the property itself, stated as a universal claim over a whole space of inputs, and to let a tool generate the inputs rather than a human hand-picking three that happen to look representative. For the discount rule underlying the opening scenario's cart, the two properties that matter are that a discount never exceeds the subtotal it is applied to, and that a final price is never negative:
+The fix is to stop writing examples and start writing the property itself, stated as a universal claim over a whole space of inputs, and to let a tool generate the inputs rather than a human hand-picking three that happen to look representative. For the discount rule underlying the opening scenario's cart, three properties matter: a final price never exceeds the subtotal, a final price is never negative, and — the one that pins the rule itself — each promo code, in order, removes exactly its rate's share of the running total, rounded down to the cent:
 
-$$\forall x \in \text{Cart}, \quad \text{Subtotal}(x) - \text{Discount}(x) \le \text{Subtotal}(x)$$
+$$\forall x \in \text{Cart}, \quad \text{FinalPrice}(x) \le \text{Subtotal}(x)$$
 $$\forall x \in \text{Cart}, \quad \text{FinalPrice}(x) \ge 0$$
+$$p_0 = \text{Subtotal}(x), \quad p_i = p_{i-1} - \lfloor p_{i-1} \cdot r_i \rfloor, \quad \text{FinalPrice}(x) = p_k$$
 
-In words: for every possible cart, applying its discount can only lower the total, never raise it, and the total after discount never goes below zero — two sentences that, unlike the single ninety-dollar example, are true across the entire space of carts and discounts Meridian's promo engine could ever see. Hypothesis, a property-based testing library for Python, takes a property stated this way and generates hundreds of cart configurations automatically, searching specifically for the counterexample that would falsify it.
+In words: for every possible cart, applying its discounts can only lower the total, never raise it; the total never goes below zero; and a cart carrying codes with rates $r_1$ through $r_k$ ends at the price reached by applying each code in turn to what the previous one left. The first two are bounds and the third is the rule — three sentences that, unlike the single ninety-dollar example, are true across the entire space of carts and discounts Meridian's promo engine could ever see. Hypothesis, a property-based testing library for Python, takes a property stated this way and generates a hundred cart configurations per run by default, searching specifically for the counterexample that would falsify it.
 
 ```python
 from hypothesis import given, strategies as st
 
-@given(st.lists(st.integers(min_value=1, max_value=10_000), min_size=1))
-def test_discounted_total_never_exceeds_subtotal_or_drops_below_zero(item_prices):
-    cart = build_cart(item_prices)
-    result = apply_discount_rule(cart)
-    assert result.final_price_cents <= result.subtotal_cents
-    assert result.final_price_cents >= 0
+prices = st.lists(st.integers(min_value=1, max_value=10_000), min_size=1)
+rates_bps = st.lists(st.integers(min_value=0, max_value=10_000), max_size=3)
+
+@given(prices, rates_bps)
+def test_discount_rule_holds_for_every_cart(
+    item_prices: list[int], codes_bps: list[int]
+) -> None:
+    result = apply_discount_rule(build_cart(item_prices, codes_bps))
+    subtotal = sum(item_prices)
+    expected = subtotal
+    for rate_bps in codes_bps:
+        expected -= expected * rate_bps // 10_000
+    assert result.subtotal_cents == subtotal
+    assert 0 <= result.final_price_cents <= subtotal
+    assert result.final_price_cents == expected
 ```
 
-Run this against the hardcoded branch from the opening scenario and it fails almost immediately, because Hypothesis will construct a cart the special case never anticipated — say, a subtotal of forty-seven dollars — and the hardcoded path either falls through to undefined behavior or exposes exactly the stacking bug a single example test had no way to see. That failure is the entire value of the technique: a property-based test cannot be satisfied by memorizing the answer to one question, because it does not ask one question. It asks the same question of every input a search strategy can construct, which is what makes it, in this book's terms, the anti-hallucination guarantee — the one test format a generator cannot pass by pattern-matching its way to a plausible-looking special case.
+Rates are generated in basis points, so ten percent is `1_000` and the arithmetic stays in integers.
+
+Run this against the function from the opening scenario and it fails within the first handful of generated carts. The hardcoded branch answers one input; Hypothesis constructs the others — say, a forty-seven-dollar subtotal carrying two stacked codes — and the general path beneath the special case has to produce the rule's exact answer for each of them, which the stacking bug guarantees it does not. Notice which assertion does the work. The two bounds alone are satisfied by a function that returns zero for every cart; it is the equality, the rule itself restated as a universal claim, that a memorized answer cannot satisfy. That failure is the entire value of the technique: a property-based test cannot be satisfied by memorizing the answer to one question, because it does not ask one question. It asks the same question of every input a search strategy can construct, which is what makes it, in this book's terms, the anti-hallucination guarantee — the one test format a generator cannot pass by pattern-matching its way to a plausible-looking special case.
 
 TypeScript teams get the identical guarantee from fast-check, generating the same kind of adversarial input against the same property:
 
 ```typescript
 import fc from "fast-check";
 
+const prices = fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1 });
+const codesBps = fc.array(fc.integer({ min: 0, max: 10_000 }), { maxLength: 3 });
+
 fc.assert(
-  fc.property(fc.array(fc.integer({ min: 1, max: 10_000 }), { minLength: 1 }), (itemPrices) => {
-    const result = applyDiscountRule(buildCart(itemPrices));
-    return result.finalPriceCents <= result.subtotalCents && result.finalPriceCents >= 0;
+  fc.property(prices, codesBps, (itemPrices, codes) => {
+    const result = applyDiscountRule(buildCart(itemPrices, codes));
+    const subtotal = itemPrices.reduce((a, b) => a + b, 0);
+    const expected = codes.reduce((p, bps) => p - Math.floor((p * bps) / 10_000), subtotal);
+    return result.subtotalCents === subtotal && result.finalPriceCents === expected;
   })
 );
 ```
@@ -1517,9 +1565,9 @@ It is worth being precise about what a property test does not do, because the te
 
 ## 10.3 Contract tests from the failure matrix
 
-A Failure Modes Matrix, from Chapter 7's Level 1 discipline, is a checklist as much as a specification, and the discipline is one test per row, no exceptions and no rows silently merged into a general "error handling" test that asserts something vague.
+A Failure Matrix, from Chapter 7's Level 1 discipline, is a checklist as much as a specification, and the discipline is one test per row, no exceptions and no rows silently merged into a general "error handling" test that asserts something vague.
 
-`SPEC-CORE-001`, Meridian's double-entry ledger specification that Chapter 15 develops in full, declares four rows in its Failure Modes Matrix:
+`SPEC-CORE-001`, Meridian's double-entry ledger specification that Chapter 15 develops in full, declares four rows in its Failure Matrix:
 
 | Condition | Domain Exception | System Action |
 | :--- | :--- | :--- |
@@ -1534,31 +1582,41 @@ The discipline scales the same way Chapter 3's clause-per-test rule did for prec
 
 ```python
 import pytest
-from meridian.ledger import Transaction, LedgerEntry, Money, post
+from meridian.ledger import (
+    CircularEntryError, Currency, CurrencyMismatchError,
+    InsufficientEntriesError, Money, UnbalancedTransactionError, post,
+)
 
-def test_unbalanced_transaction_error(draft_transaction_factory):
-    txn = draft_transaction_factory(debits=Money(cents=500), credits=Money(cents=400))
+USD, EUR = Currency.USD, Currency.EUR
+
+def test_unbalanced_transaction_error(draft_transaction_factory, balances):
+    txn = draft_transaction_factory(debits=Money(500, USD), credits=Money(400, USD))
+    before = balances.snapshot()
     with pytest.raises(UnbalancedTransactionError):
         post(txn)
     assert txn.status == "REJECTED"
+    assert balances.snapshot() == before
 
-def test_currency_mismatch_error(draft_transaction_factory):
-    txn = draft_transaction_factory(currencies=["USD", "EUR"])
+def test_currency_mismatch_error(draft_transaction_factory, audit_log):
+    txn = draft_transaction_factory(currencies=[USD, EUR])
     with pytest.raises(CurrencyMismatchError):
         post(txn)
+    assert audit_log.last().transaction_id == txn.transaction_id
 
 def test_insufficient_entries_error(draft_transaction_factory):
     txn = draft_transaction_factory(entry_count=1)
     with pytest.raises(InsufficientEntriesError):
         post(txn)
+    assert txn.status == "REJECTED"
 
 def test_circular_entry_error(draft_transaction_factory):
     txn = draft_transaction_factory(source_account="ACC-1", dest_account="ACC-1")
     with pytest.raises(CircularEntryError):
         post(txn)
+    assert txn.status == "REJECTED"
 ```
 
-Each test constructs exactly the condition its row names and nothing more, which is what keeps the suite legible as a mirror of the matrix rather than a general-purpose stress test somebody has to reverse-engineer the intent of. A reviewer checking this suite against `SPEC-CORE-001`'s Failure Matrix does not read the test bodies closely; they check that four rows exist and four tests exist, with names that pair off one to one, and the review is finished in the time it takes to count.
+Each test constructs exactly the condition its row names and asserts the system action that row states, nothing more — the factory, the balance snapshot, and the audit log are fixtures in the suite's `conftest.py` — which is what keeps the suite legible as a mirror of the matrix rather than a general-purpose stress test somebody has to reverse-engineer the intent of. A reviewer checking this suite against `SPEC-CORE-001`'s Failure Matrix does not read the test bodies closely; they check that four rows exist and four tests exist, with names that pair off one to one, and the review is finished in the time it takes to count.
 
 ## 10.4 The Three Gates
 
@@ -1594,7 +1652,7 @@ Nothing in the pipeline has an opinion, which is the property Chapter 4 already 
 
 The opening scenario's failure had a second cause beyond the weak test: the human wrote the test, by hand, before the specification existed in a form the agent could derive anything from, which put the test and the specification in the wrong order relative to each other. Chapter 4's pipeline already fixed the order for tests and code — siblings, both derived from one document, neither derived from the other — and this section states what that means for an agent's actual sequence of work.
 
-The agent's first deliverable, given a specification, is not the implementation. It is the derived test suite: contract tests transcribed from the Failure Matrix per 10.3, boundary tests transcribed from the Data Model, and property tests transcribed from the Invariants section per 10.2. A human reviews that suite against the specification before any implementation exists, checking coverage the way 10.6 defines it, which catches a missing test requirement while it is still cheap to add — a comment on a test file, not a diff against working code nobody wants to touch. Only once the suite is reviewed and accepted does the agent write the implementation, against a suite it did not choose the shape of and cannot quietly narrow to fit whatever it was about to generate anyway.
+The agent's first deliverable, given a specification, is not the implementation. It is the derived test suite: contract tests transcribed from the Failure Matrix per 10.3, one test per State Rules row and per `P-`, `Q-`, and `N-` clause, boundary tests transcribed from the Data Model, and property tests transcribed from the Invariants section per 10.2. A person reviews that suite against the specification in the pull request, before any implementation exists and before the pair of commits Chapter 12 describes can merge, checking coverage the way 10.6 defines it, which catches a missing test requirement while it is still cheap to add — a comment on a test file, not a diff against working code nobody wants to touch. Only once the suite is reviewed and accepted does the agent write the implementation, against a suite it did not choose the shape of and cannot quietly narrow to fit whatever it was about to generate anyway, because once the suite is reviewed the implementing pass has no permission to modify it.
 
 The ordering also gives the agent a principled way to stop instead of guessing, which is the other half of the discipline. If deriving a test from the specification turns out to be impossible — the Invariants section states a rule with no way to construct a counterexample generator for it, or a Failure Matrix row names a condition the Data Model provides no way to trigger — that impossibility is not a testing problem to work around. It is a specification gap, surfaced at the one moment it is cheapest to fix: before any code exists that would have to be regenerated once the gap closes. Chapter 9's Open Questions section is where that gap gets recorded, and Chapter 11 turns "I could not derive a test for this clause" into one of the formal stop conditions an agent instruction file requires an agent to honor rather than paper over with an assumption.
 
@@ -1602,7 +1660,7 @@ The ordering also gives the agent a principled way to stop instead of guessing, 
 
 Line coverage answers a question nobody in this chapter's opening scenario needed answered: what fraction of the code's own text executed during the test run. The hardcoded branch that returned ninety dollars for exactly one input achieved effectively complete line coverage the moment its one test ran, because the branch that mattered — the general case, silently wrong for stacked discounts — was never the one under discussion. Line coverage measures whether the tests touched the code. It says nothing about whether the code satisfies the specification, which is the only question a Clean Spec discipline actually cares about.
 
-**Spec coverage** is the metric this book uses instead, and it is defined structurally rather than statistically: the fraction of a specification's numbered clauses — every `N-`, every `P-`, `Q-`, and `I-`, every Failure Matrix row, every decision-table row — that has at least one derived test exercising it. A hundred percent line-covered implementation with one Failure Matrix row untested is a specification with a hole in it and a code coverage dashboard insisting everything is fine. A hundred percent spec-covered implementation is a much stronger claim, because it is a claim about the document a human actually reviewed and agreed to, traced clause by clause to a test that would fail if that clause stopped being true.
+**Spec coverage** is the metric this book uses instead, and it is defined structurally rather than statistically: the fraction of a specification's numbered clauses — every `N-`, every `P-`, `Q-`, and `I-`, every Failure Matrix row, every State Rules row, whether it sits in a decision table or a state table — that has at least one derived test citing it. A hundred percent line-covered implementation with one Failure Matrix row untested is a specification with a hole in it and a code coverage dashboard insisting everything is fine. A hundred percent spec-covered implementation is a much stronger claim, because it is a claim about the document a human actually reviewed and agreed to, traced clause by clause to a test that would fail if that clause stopped being true.
 
 Computing spec coverage is mechanical for the same reason deriving the tests was: walk every numbered clause in the nine-section template, and check whether a test's name or its explicit annotation cites it. A specification linter — the same family of tool Chapter 12 develops for drift detection — can compute this ratio automatically and fail a build the moment a new clause lands with no corresponding test, which turns "did we test the whole spec" from a question a reviewer has to reconstruct by reading two documents side by side into a number CI reports on every pull request. The opening scenario's gap would have shown up here immediately: one clause, "the discount rule applies correctly to every cart," zero tests citing it, a spec-coverage report reading anything less than a hundred percent, and a build that never should have merged in the first place.
 
@@ -1612,8 +1670,8 @@ The two metrics are not opposed, and a team should keep both dashboards rather t
 
 - A single example test specifies one point, not a function, and a generator under no obligation to prefer the harder answer will satisfy that one point with a hardcoded special case exactly as readily as with a correct general rule.
 - Tests are derived mechanically from three parts of a specification: a decision-table row becomes a test case, a schema bound becomes a boundary test, and an invariant becomes a property test.
-- Property-based testing is the anti-hallucination guarantee because a property stated as a universal claim, searched by a tool like Hypothesis or fast-check, cannot be satisfied by memorizing the answer to one input the way an example-based test can.
-- A Failure Modes Matrix gets one contract test per row, named after the row's domain exception, so a red build points at one row of one specification rather than a stack trace someone has to interpret.
+- Property-based testing is the anti-hallucination guarantee because a property that states the rule itself as a universal claim, searched by a tool like Hypothesis or fast-check, cannot be satisfied by memorizing the answer to one input the way an example-based test can.
+- A Failure Matrix gets one contract test per row, named after the row's domain exception, so a red build points at one row of one specification rather than a stack trace someone has to interpret.
 - **The Three Gates** — syntactic lint, strict type check, contract tests — run in order from cheapest to most meaningful, and only the third can catch a behavioral violation that type-checks perfectly and still returns the wrong answer.
 - An agent's first deliverable from a specification is the derived test suite, reviewed by a human before any implementation exists, so a missing test requirement is caught while it is still a comment rather than a diff against working code.
 - A clause a test cannot be derived for is not a testing problem to improvise around; it is a specification gap that belongs in the Open Questions section and, per Chapter 11, is grounds for the agent to stop and ask.
@@ -1634,17 +1692,19 @@ A spec-driven agent moves through four states, always in the same order, and it 
 
 $$\text{Spec} \longrightarrow \text{State 0 (Init)} \longrightarrow \text{State 1 (Plan)} \longrightarrow \text{State 2 (Execute)} \longrightarrow \text{State 3 (Validate)}$$
 
-**Init** loads exactly the context 11.2 defines for the task at hand — the relevant specification, nothing from an unrelated domain, no chat history from a previous unrelated task. **Plan** produces a short, reviewable statement of what the agent is about to do, derived from the specification's clauses rather than invented, which Chapter 10 already showed in miniature as the derived test suite. **Execute** writes the implementation, and only the implementation; it does not touch a test file, because the tests were fixed during Plan and Execute's job is to satisfy them, not to renegotiate them. **Validate** runs the Three Gates from Chapter 10 and produces one of two outcomes: acceptance, or a specific, structured failure.
+**Init** loads exactly the context 11.2 defines for the task at hand — the relevant specification, nothing from an unrelated domain, no chat history from a previous unrelated task. **Plan** produces a short, reviewable statement of what the agent is about to do, derived from the specification's clauses rather than invented, which Chapter 10 already showed in miniature as the derived test suite. **Execute** writes the implementation, and only the implementation; it does not touch a test file, because the tests were fixed during Plan and Execute's job is to satisfy them, not to renegotiate them. **Validate** hands the result to the pipeline, which runs the Three Gates from Chapter 10 and produces one of two outcomes: acceptance, or a specific, structured failure. The agent does not grade its own work; a gate it reports as passed is one more generated sentence until the pipeline says so.
 
 The failure path is where this architecture earns its name over an open conversation, and it rests on one formula:
 
 $$\Delta = \text{Expected (from Spec)} - \text{Obtained (from Run)}$$
 
-In words: the delta is the difference between what the specification's clauses said should be true and what the Three Gates actually observed. When Validate fails, the agent does not receive a fresh copy of the entire conversation, the entire specification, and a vague instruction to "try again." It receives the delta alone — the specific clause that failed, the specific assertion that did not hold, the specific type mismatch the checker reported — and returns to Execute with exactly that much new information added to what Init already loaded. This is the mechanical reason the second engineer's diff stayed narrow: nothing about a failed test for the `SUSPENDED` outcome ever told the agent anything about an adjacent docstring, because the docstring was never part of the delta, and the delta is the only thing a failed Validate step is allowed to hand back.
+In words: the delta is the difference between what the specification's clauses said should be true and what the Three Gates actually observed. When Validate fails, the agent does not receive a fresh copy of the entire conversation, the entire specification, and a vague instruction to "try again." It receives the delta alone — the specific clause that failed, the specific assertion that did not hold, the specific type mismatch the checker reported — and returns to Execute with exactly that much new information added to what Init already loaded. This is the mechanical reason the second engineer's diff stayed narrow: nothing about a failed test for the `SUSPENDED` outcome ever told the agent anything about an adjacent docstring, because the docstring was never part of the delta, and the delta is the only thing a failed Validate step is allowed to hand back. The return trip is bounded. After three attempts, or at the first delta that reaches outside the task's scope, the loop stops and reports, per 11.5, because a fourth blind retry is a guess wearing the loop's clothes.
 
-Init deserves one more word before moving on, because it is the state most often skipped by teams that adopt the other three and wonder why results stay inconsistent. Init is not "start the conversation"; it is a discrete step with its own output — a bounded, enumerated context, computed from the task's declared scope per 11.2 — that Plan then consumes as a fixed input. A loop that folds Init into Plan, letting the agent decide for itself what to read as it goes, reintroduces exactly the judgment call Chapter 7 argued an agent should never have to make, because the agent has no way to know that Billing's contracts are irrelevant to an Accounts task until it has already read enough of them to be influenced by what it read.
+Init deserves one more word before moving on, because it is the state most often skipped by teams that adopt the other three and wonder why results stay inconsistent. Init is not "start the conversation"; it is a discrete step with its own output — a bounded, enumerated context, computed from the task's declared scope per 11.2 — that Plan then consumes as a fixed input. A loop that folds Init into Plan, letting the agent decide for itself what to read as it goes, reintroduces exactly the judgment call Chapter 7 argued an agent should never have to make, because the agent has no way to know that Billing's contracts are irrelevant to an Accounts task until it has already read enough of them to be influenced by what it read. A current agent can fetch any file through its tools the moment it wants one, which is exactly why the scope has to be computed before it starts and enforced by the harness as a read scope, not left as a suggestion.
 
 An open chat session has no delta. It has an accumulating transcript, in which the original task, every intermediate guess, every human nudge, and every unrelated observation the agent made along the way all sit in context with equal claim on the model's attention — which is Chapter 2's lost-in-the-middle effect, self-inflicted by the shape of the interaction itself rather than by the length of any one document. The constrained loop is not a restriction imposed on a capable agent out of caution. It is what makes the delta the only feedback channel, and the delta being the only feedback channel is what keeps a correction bounded to the size of the actual error.
+
+Two things a harness adds on its own initiative count as transcript for this purpose. Compaction rewrites a long session into a summary nobody reviewed, and persistent agent memory carries notes from one session into the next. Both are unreviewed context. Anything durable in either belongs in a specification, where a person approved it, and each pass of the loop starts from Init's enumerated context plus the delta, not from whatever a summary happened to keep.
 
 ## 11.2 Context budgeting
 
@@ -1655,13 +1715,14 @@ Chapter 7 argued that an agent should read outward from the boundary of its task
 | `SPEC-ARCH-000`, in full, every task | Another domain's Level 1 or Level 2 documents |
 | The Level 1 document for the module the task touches | The full platform schema, per Chapter 8's Interface Segregation Spec |
 | The Level 2 document for the operation the task touches | Chat history from a previous, unrelated task |
-| The agent instruction file (11.4) | Design notes, meeting transcripts, Slack threads |
+| The agent instruction file (11.4) | Design notes, meeting transcripts, chat threads |
 | Existing tests for the operation being changed | The full commit history of the repository |
 | The specific error or delta from a prior failed Validate | Specifications for planned, unbuilt features |
+| Existing source for the operation, and the signatures of the ports it calls | Agent memory and compacted summaries of earlier sessions |
 
 The right column is not an arbitrary blacklist; every entry on it is something Chapter 8's Interface Segregation Spec already argued against handing an agent whose task does not need it, or something Chapter 2's account of a crowded context already predicted would degrade the quality of every constraint sitting alongside it. A commit history is a narrative about how the code got here, not a statement of what the code must guarantee, and mixing narrative into a context window a generator is about to synthesize code from is exactly the kind of undifferentiated surface Chapter 8 warned would produce distraction rather than help.
 
-The budget is also asymmetric in a way worth stating outright: it is cheap to be wrong by including too little, because a agent that hits a gap can ask, per 11.5, and Init can be re-run with more. It is expensive to be wrong by including too much, because there is no equivalent recovery from context that has already crowded out the clause that mattered — the model has already generated its answer, shaped by everything that was competing for its attention, before anyone gets to notice the mistake. When in doubt about whether something belongs in context, the cheaper failure mode is to leave it out.
+The budget is also asymmetric in a way worth stating outright: it is cheap to be wrong by including too little, provided the gap is one the agent can detect — a `depends_on` reference it cannot resolve, a port whose signature is missing — because an agent that hits such a gap can stop, per 11.5, and Init can be re-run with more. A gap the agent cannot detect is the silence Chapter 2 described, and catching it is the spec reviewer's job in 11.6, not the budget's. It is expensive to be wrong by including too much, because there is no equivalent recovery from context that has already crowded out the clause that mattered — the model has already generated its answer, shaped by everything that was competing for its attention, before anyone gets to notice the mistake. When in doubt about whether something belongs in context, the cheaper failure mode is to leave it out.
 
 ## 11.3 Repository layout for context files
 
@@ -1669,7 +1730,7 @@ The budget in 11.2 is only enforceable if the repository's layout makes "the Lev
 
 ```
 meridian-ledger/
-├── CLAUDE.md                              hand-written: agent instruction file
+├── AGENTS.md                              hand-written: agent instruction file
 ├── specs/
 │   ├── architecture.md                    Level 0: SPEC-ARCH-000
 │   └── modules/
@@ -1688,13 +1749,13 @@ meridian-ledger/
     └── accounts/                          generated: never hand-edited
 ```
 
-This is Chapter 4's tree and Chapter 9's naming convention, merged: one specification per file, its identifier in the filename, its companion schema beside it, nested one level under its domain. The nesting is what makes context budgeting computable rather than aspirational. A task ticket that names `SPEC-ACCT-003` resolves, mechanically, to `specs/modules/accounts/SPEC-ACCT-003-withdrawal-authorization.md` and nothing else in `specs/modules/`, because the domain folder is the boundary and the filename is the identifier, with no indirection between the two an agent instruction file has to reason about.
+This is the shape of Chapter 4's tree and Chapter 9's naming convention, merged: one specification per file, its identifier in the filename, its companion schema beside it, nested one level under its domain. The nesting is what makes context budgeting computable rather than aspirational. A task ticket that names `SPEC-ACCT-003` resolves, mechanically, to `specs/modules/accounts/SPEC-ACCT-003-withdrawal-authorization.md` and nothing else in `specs/modules/`, because the domain folder is the boundary and the filename is the identifier, with no indirection between the two an agent instruction file has to reason about.
 
 Two properties of this layout matter beyond the obvious one of being tidy. First, a Level 1 document and its schema are siblings in the same directory, so loading one for a task strongly suggests loading the other, which keeps Chapter 6's Data Model section and its companion JSON Schema from drifting into separate mental categories the way `checkout-core.md` in Chapter 8 let concerns drift into one undifferentiated file. Second, nothing about the tree requires an index file enumerating what exists, because Chapter 9 already established that the identifier and the path are the index — a routing rule can glob `specs/modules/<domain>/` and find every specification in that domain without a registry file that could itself go stale.
 
 ## 11.4 Anatomy of an agent instruction file
 
-`CLAUDE.md`, or any file in its family, is the one document in this tree that is hand-written and is not a specification, a distinction Chapter 4 already drew and this section makes concrete. It does not say what must be true of the system; it says how work gets done in this repository, and a complete one has three parts.
+An agent instruction file such as `AGENTS.md` is the one document in this tree that is hand-written and is not a specification, a distinction Chapter 4 already drew and this section makes concrete. It does not say what must be true of the system; it says how work gets done in this repository, and a complete one has three parts.
 
 ```markdown
 # Agent Instructions — meridian-ledger
@@ -1713,13 +1774,18 @@ Two properties of this layout matter beyond the obvious one of being tidy. First
 1. Read `specs/architecture.md` (Level 0) once per task.
 2. Read the Level 1 document for the module named in the task, and the
    Level 2 section for the specific operation.
-3. Derive the test suite: one test per Failure Matrix row, one boundary
-   test per Data Model bound, one property test per Invariants clause.
-   Stop and present the suite for review before writing any implementation.
-4. Write the minimal implementation required to satisfy the reviewed suite.
-5. Run the Three Gates: lint, strict type check, contract tests.
-6. If any gate fails, report the delta — the specific clause and the
-   specific failure — and wait. Do not guess a broader fix.
+3. Derive the test suite: one test per Failure Matrix row and per State
+   Rules row, one per `P-`, `Q-`, and `N-` clause, one boundary test per
+   Data Model bound, one property test per Invariants clause. Stop and
+   present the suite for review before writing any implementation.
+4. Write the minimal implementation required to satisfy the reviewed
+   suite. Do not modify a reviewed test.
+5. Submit the change to the pipeline, which runs the Three Gates: lint,
+   strict type check, contract tests. Do not report a gate as passed.
+6. If a gate fails with a delta inside the task's scope, return to step 4
+   with that delta only, at most three times. Otherwise STOP: record the
+   blocking question in the specification's Open Questions section and
+   exit with a failing status. Do not guess a broader fix.
 
 ## 3. Coding Constraints
 
@@ -1727,25 +1793,29 @@ Two properties of this layout matter beyond the obvious one of being tidy. First
   (no `any`, no bare `dict`/`object` where a value object is defined).
 - Pure domain functions are separated from I/O side effects, per
   `SPEC-ARCH-000`'s dependency rule.
-- Every generated public function carries a traceability comment naming
+- Every generated public function carries a traceability tag naming
   the specification and section it implements.
 ```
 
-Each numbered section answers a question 11.1 through 11.3 already raised in the abstract. Source of Truth states the Golden Rule from Chapter 4 as an operating instruction rather than an argument, and adds the stop condition 11.5 develops in full. Workflow is the constrained loop from 11.1, written as a checklist an agent can follow literally, with step 3 enforcing Chapter 10's rule that tests are reviewed before an implementation exists. Coding Constraints translates `SPEC-ARCH-000`'s Level 0 rules from Chapter 7 into instructions about the generated artifact itself, plus one addition — the traceability comment — that Chapter 12 turns into the mechanism a drift-detection linter reads.
+Each numbered section answers a question 11.1 through 11.3 already raised in the abstract. Source of Truth states the Golden Rule from Chapter 4 as an operating instruction rather than an argument, and adds the stop condition 11.5 develops in full. Workflow is the constrained loop from 11.1, written as a checklist an agent can follow literally, with step 3 enforcing Chapter 10's rule that tests are reviewed before an implementation exists. Coding Constraints translates `SPEC-ARCH-000`'s Level 0 rules from Chapter 7 into instructions about the generated artifact itself, plus one addition — the traceability tag — that Chapter 12 turns into the mechanism a drift-detection linter reads.
 
-What the file does not contain is just as deliberate as what it does. It states no business rule, no error code, no field name, because every one of those belongs in a specification the agent reads separately, and an instruction file that duplicates them is a second source of truth for exactly the reason Chapter 6 warned against duplicating a schema in prose. `CLAUDE.md` is short — the excerpt above is nearly the whole document for a repository this size — because its job, like `SPEC-ARCH-000`'s, is to be read on every single task, and a document everyone reads every time has to earn that cost by staying small.
+What the file does not contain is just as deliberate as what it does. It states no business rule, no error code, no field name, because every one of those belongs in a specification the agent reads separately, and an instruction file that duplicates them is a second source of truth for exactly the reason Chapter 6 warned against duplicating a schema in prose. The file is short — the excerpt in this section is nearly the whole document for a repository this size — because its job, like `SPEC-ARCH-000`'s, is to be read on every single task, and a document everyone reads every time has to earn that cost by staying small.
+
+One caution about what a file like this can and cannot do. Instructions in prose are advisory: a language model usually follows them and is never compelled to. The real boundary is whatever the harness enforces — a write scope limited to `src/accounts/` and `tests/`, a read scope computed by Init, a tool permission list that omits anything the task does not need, and a read-only planning pass that completes before any write is permitted. The instruction file states the rule so the agent can cooperate with it. The harness enforces the rule so that cooperation is not what the guarantee rests on.
 
 ## 11.5 Stop conditions
 
-Chapter 10 ended with a specific failure mode: a clause a test cannot be derived for is a specification gap, not a testing problem to improvise around. This section generalizes that into the full set of conditions under which a spec-driven agent's correct behavior is to halt and ask rather than proceed on its best guess.
+Chapter 10 identified a specific failure mode: a clause a test cannot be derived for is a specification gap, not a testing problem to improvise around. This section generalizes that into the full set of conditions under which a spec-driven agent's correct behavior is to halt and ask rather than proceed on its best guess.
 
 A **semantic gap** — a task requires a decision the specification does not make — is the clearest case and the one the instruction file in 11.4 names directly. If the withdrawal specification says nothing about what happens when a fraud-suspended account is closed before compliance reviews it, an agent that proceeds anyway is doing exactly what Chapter 2 described a generator doing with every silence: filling it from a statistical prior instead of from anything Meridian actually decided. The correct behavior is to stop, state the gap in the terms Chapter 9's Open Questions section expects, and wait for a human to close it in the specification before any code addresses it.
 
-A **contradiction between two specifications** — Level 1 for one module states something that conflicts with Level 0's boundary rule, or two Level 2 decision tables disagree about a shared error code — is a second case, and it is the one an agent is least equipped to resolve on its own, because resolving it requires organizational authority over which document is wrong, not technical judgment about which reading is more plausible. Chapter 12's drift detection catches many of these mechanically before an agent ever encounters them; when one slips through, the instruction file's stop condition is the last line of defense.
+A **contradiction between two specifications** — Level 1 for one module states something that conflicts with Level 0's boundary rule, or two Level 2 decision tables disagree about a shared error code — is a second case, and it is the one an agent is least equipped to resolve on its own, because resolving it requires organizational authority over which document is wrong, not technical judgment about which reading is more plausible. The spec reviewer role in 11.6 catches many of these before an implementing agent ever encounters them; when one slips through, the instruction file's stop condition is the last line of defense.
 
 An **undecidable test derivation**, Chapter 10's case restated, is a third: a clause with no way to construct a test that would fail if the clause were violated is not yet a testable clause, regardless of how clearly it reads as prose.
 
 And a **gate failure with no localized delta** — a contract test fails in a way that implicates more of the system than the single operation the task was scoped to, suggesting the bug is not in the change but in an assumption the specification made about a dependency — is the fourth, and it is the case most tempting to push through with a quick patch, which is exactly the temptation Chapter 4's Golden Rule exists to name and resist. In every one of the four cases, the discipline is identical: the agent's job is to produce the most precise possible statement of what it does not know, not the most plausible guess at what to do about it, because the first is cheap to act on and the second is how a specification quietly stops being the source of truth.
+
+Stopping does not require a person at the keyboard. An unattended run — in CI, overnight, in a queue — records the blocking question in the specification's Open Questions section and exits with a failing status, so the question waits in a document a person will review instead of in a session nobody is watching.
 
 ## 11.6 Splitting roles
 
@@ -1753,32 +1823,32 @@ Nothing about the constrained loop requires one agent to perform all four states
 
 A **spec reviewer** role reads a specification before any implementation work begins and checks it against the structural rules this book has spent two parts establishing: does it have all nine sections from Chapter 9, does every Failure Matrix row have a corresponding Level 2 rule, does every `N-` clause use RFC 2119 vocabulary correctly per Chapter 5, is the document under the 300-line limit or honestly split if not. This role never writes code and never writes tests; its entire output is a list of structural defects in the specification itself, caught before Chapter 10's derivation step has anything unreliable to derive from.
 
-A **test synthesizer** role receives a specification that has passed review and performs exactly Chapter 10's transcription: one test per Failure Matrix row, one boundary test per schema bound, one property test per invariant. It has read access to the specification and the existing test directory, and no access to `src/` at all, which removes any temptation — architectural, not moral — to shape a test around what an implementation already does rather than around what the specification requires.
+A **test synthesizer** role receives a specification that has passed review and performs exactly Chapter 10's transcription: one test per Failure Matrix row and per State Rules row, one per `P-`, `Q-`, and `N-` clause, one boundary test per schema bound, one property test per invariant. It has read access to the specification and the existing test directory, and no access to `src/` at all, which removes any temptation — architectural, not moral — to shape a test around what an implementation already does rather than around what the specification requires.
 
 An **implementer** role receives the specification and the reviewed, accepted test suite, and only then writes code, exactly as 11.1's Execute state describes. It has no authority to modify the test suite it was handed; a test that turns out to be wrong is a finding the implementer reports upward, through the delta, not a file it edits on its own initiative.
 
-The three roles can be three separate agent invocations, three separate context windows, or three passes within one longer-running process — the mechanism matters less than the separation of authority, which is the same argument Chapter 8's Interface Segregation Spec already made about schemas, applied here to the roles themselves. An implementer that cannot edit tests cannot quietly narrow them to fit whatever it was about to generate, which is the opening scenario's hardcoded discount branch prevented not by a smarter model but by a role that was never given the permission to make the problem disappear that way.
+The three roles run as three isolated contexts — sub-agents, in current harness vocabulary — each with its own read scope and its own write permission: the reviewer writes nothing, the synthesizer writes only under `tests/`, the implementer writes only under `src/`. Three passes inside one shared context do not qualify, because a context that has read `src/` cannot unread it. What matters is the separation of authority, which is the same argument Chapter 8's Interface Segregation Spec already made about schemas, applied here to the roles themselves. An implementer that cannot edit tests cannot quietly narrow them to fit whatever it was about to generate, which is Chapter 10's hardcoded discount branch prevented not by a smarter model but by a role that was never given the permission to make the problem disappear that way.
 
 This is also where the constrained loop and Chapter 4's pipeline finally meet as the same diagram viewed at two different resolutions. Chapter 4 drew tests and code as two siblings descending independently from one specification; this chapter has now named who — or what — sits at the base of each branch. The test synthesizer is the left branch. The implementer is the right branch. The spec reviewer is the gate neither branch is allowed to start from until it passes. None of the three needs to trust the others' judgment, because none of the three is exercising judgment about anything outside its own narrow authority — the reviewer judges structure, the synthesizer judges coverage against Chapter 10's derivation rules, and the implementer judges nothing at all beyond how to satisfy a suite it did not write. Removing judgment from every place a specification could otherwise settle the question is, restated one more time, the entire argument of this book.
 
-A team adopting this for the first time does not need all three roles from day one. A single agent running Plan, Execute, and Validate in sequence, with a human standing in for the spec reviewer during the Plan step, captures most of the benefit at a fraction of the setup cost, and splitting into fully separate roles is worth the overhead once a specification's Failure Matrix and decision tables are large enough that a single pass genuinely struggles to hold spec review, test derivation, and implementation in mind at once without one bleeding into another. The separation is a scaling response to complexity, not a prerequisite for starting.
+A team adopting this for the first time does not need all three roles from day one. A single agent running Plan, Execute, and Validate in sequence, with a human standing in for the spec reviewer during the Plan step, captures most of the benefit at a fraction of the setup cost, provided the harness makes `tests/` read-only once the suite is reviewed, and splitting into fully separate roles is worth the overhead once a specification's Failure Matrix and decision tables are large enough that a single pass genuinely struggles to hold spec review, test derivation, and implementation in mind at once without one bleeding into another. The separation is a scaling response to complexity, not a prerequisite for starting.
 
 ## Key Takeaways
 
-- A spec-driven agent moves through a fixed loop — Init, Plan, Execute, Validate — and receives only the delta between what the specification expected and what the run produced, never the whole transcript, which is what keeps a correction bounded instead of open-ended.
-- Context budgeting turns Chapter 7's "read outward from the task" into a concrete rule: Level 0 always, the relevant Level 1 and Level 2 documents, the agent instruction file, and the current delta — nothing from an unrelated domain, no chat history, no commit narrative.
+- A spec-driven agent moves through a fixed loop — Init, Plan, Execute, Validate — and receives only the delta between what the specification expected and what the pipeline's gates observed, for a bounded number of retries, which is what keeps a correction from becoming open-ended.
+- Context budgeting turns Chapter 7's "read outward from the task" into a concrete rule: Level 0 always, the relevant Level 1 and Level 2 documents, the agent instruction file, the existing source and port signatures, and the current delta — nothing from an unrelated domain, no chat history, no agent memory, no commit narrative.
 - A repository layout with one specification per file, its identifier in the filename, and its schema beside it makes context budgeting computable rather than a judgment call repeated on every task.
-- An agent instruction file states how work gets done — source of truth, workflow, coding constraints — and states no business rule itself, because duplicating a specification's content in the instruction file creates a second source of truth for it.
+- An agent instruction file such as `AGENTS.md` states how work gets done and no business rule, and because prose instructions are advisory, the boundary that counts is the path scope and tool permission the harness enforces.
 - Stop conditions cover four cases: a semantic gap the specification never resolved, a contradiction between two specifications, a clause with no derivable test, and a gate failure whose delta implicates more than the task's own scope.
-- In every stop condition, the agent's job is to state precisely what it does not know, not to guess plausibly at what to do about it.
-- Splitting spec reviewer, test synthesizer, and implementer into separate roles with separate authority — especially denying the implementer any power to edit the tests it must satisfy — closes off the exact failure mode of an agent quietly narrowing its tests to match whatever it was about to write anyway.
+- In every stop condition, the agent's job is to state precisely what it does not know — in an unattended run, by recording the question under Open Questions and exiting with a failing status — not to guess plausibly at what to do about it.
+- Splitting spec reviewer, test synthesizer, and implementer into isolated contexts with separate write permissions — especially denying the implementer any power to edit the tests it must satisfy — closes off the exact failure mode of an agent quietly narrowing its tests to match whatever it was about to write anyway.
 
 
 # Chapter 12: Specs Under Version Control
 
 Imagine it is two in the morning and the on-call engineer for Meridian's Accounts team is staring at a page: withdrawals are occasionally succeeding twice against the same account within the same UTC day, just past the daily-limit boundary. A quick read of the code shows the bug immediately — the limit check compares timestamps with a boundary condition that lets exactly one extra withdrawal through in the sixty-second window around midnight UTC rollover. The fix is a one-line comparison change. The engineer makes it, deploys it, watches the page clear, and goes back to sleep. `SPEC-ACCT-003`, sitting in `specs/modules/accounts/`, is not open in any editor at any point during this sequence. Nothing about it changes.
 
-Three weeks later, a different engineer picks up an unrelated ticket — the fraud-suspension outcome from Chapter 7 — and asks a coding agent to regenerate the withdrawal module against the current specification, because the module needs a new branch for the `SUSPENDED` result and regeneration is the normal way that happens. The agent reads `SPEC-ACCT-003` faithfully, finds no mention of a midnight boundary condition anywhere in it, and produces a correct implementation of the document exactly as written — which silently drops the two-in-the-morning fix, because nothing told the agent it existed. The bug returns to production a month after it was fixed, and the engineer who fixed it the first time has no idea it happened, because nobody thought to connect a regeneration ticket about fraud suspension to a boundary condition in an unrelated corner of the same file.
+Three weeks later, a different engineer picks up an unrelated ticket — the fraud-suspension outcome from Chapter 7 — and asks a coding agent to regenerate the withdrawal module against the current specification, because the module needs a new branch for the `SUSPENDED` result and regeneration is the normal way that happens. The agent reads `SPEC-ACCT-003` faithfully, finds no mention of a midnight boundary condition anywhere in it, and produces a correct implementation of the document exactly as written — which silently drops the two-in-the-morning fix, because nothing told the agent it existed. The bug returns to production three weeks after it was fixed, and the engineer who fixed it the first time has no idea it happened, because nobody thought to connect a regeneration ticket about fraud suspension to a boundary condition in an unrelated corner of the same file.
 
 This is not a story about carelessness on anyone's part. The on-call fix was the right call at two in the morning, exactly as Chapter 4 already conceded. The regeneration was performed correctly, against the only source of truth anyone told the agent to trust. The failure is structural: a specification and its code drifted apart, nothing recorded that they had, and the drift became invisible the moment enough time passed for anyone to forget it by memory alone. Chapter 4 named the condition — spec drift — and promised this chapter would show how to detect it mechanically, because Chapter 4 was right that human attention has a perfect record of failing to.
 
@@ -1789,31 +1859,32 @@ Under Spec-Driven Development, a repository's commit history changes shape, beca
 ```
 commit a1b2c3d4
 Author: Software Architect <architect@meridian.example>
-Date:   Thu Sep 10 14:00:00 2026
+Date:   Thu Sep 10 14:00:00 2026 +0000
 
     spec(billing): formalize tiered subscription upgrade invariants
 
     - Add JSON schema for UpgradeSubscriptionCommand
     - Define state transition from TRIAL to PRO in Mermaid
-    - Add failure modes: ERR_CARD_DECLINED, ERR_ALREADY_ACTIVE
+    - Add failure modes: CARD_DECLINED, ALREADY_ACTIVE
     - Reference: SPEC-BILL-017 v1.0.0
 ```
 
 ```
-commit e5f6g7h8
+commit e5f6a7b8
 Author: Coding Agent <agent-ci@meridian.example>
-Date:   Thu Sep 10 14:02:15 2026
+Date:   Thu Sep 10 16:40:15 2026 +0000
 
     impl(billing): synthesize subscription upgrade use case from spec a1b2c3d4
 
-    - Generated unit and property-based tests (spec coverage: 100%)
+    - Derived contract and property tests, reviewed in the pull request
+      before implementation (spec coverage: 100%)
     - Implemented SubscriptionService.upgrade()
     - Static analysis: passed (mypy --strict: 0 errors)
 ```
 
-The two commits are not a formality. The first is authored by a human, changes only files under `specs/`, and is the commit a reviewer actually argues about — whether the invariant is right, whether the failure modes are complete, whether the state transition matches what the business wants. The second is authored by the agent, changes only files under `src/` and `tests/`, cites the first commit's hash directly, and is the commit CI verifies mechanically against the Three Gates. Splitting them this way means a reviewer with an opinion about the business rule reviews exactly the commit that states it, without wading through generated code to find the one paragraph that matters, and a reviewer checking that the code actually implements the rule can diff the second commit against the first commit's clauses one by one.
+The two commits are not a formality. The first is authored by a human, changes only files under `specs/`, and is the commit a reviewer actually argues about — whether the invariant is right, whether the failure modes are complete, whether the state transition matches what the business wants. The second is authored by the agent, changes only files under `src/` and `tests/`, cites the first commit's hash directly, and is the commit CI verifies mechanically against the Three Gates. The derived tests it carries were reviewed by a person in the pull request before the pair could merge, per Chapter 10, and the implementing pass could not modify them once reviewed. Splitting them this way means a reviewer with an opinion about the business rule reviews exactly the commit that states it, without wading through generated code to find the one paragraph that matters, and a reviewer checking that the code actually implements the rule can diff the second commit against the first commit's clauses one by one.
 
-The pairing is also what makes the on-call fix's failure visible in retrospect, once the rest of this chapter's tooling is in place. A specification commit with no corresponding implementation commit is unusual but not alarming — someone drafted ahead of schedule. An implementation commit with no corresponding specification commit, changing behavior with nothing under `specs/` to justify it, is exactly the shape a hand-written hotfix takes, and it is a shape a script can flag the moment it looks for the pattern.
+The pairing is also what makes the on-call fix's failure visible in retrospect, once the rest of this chapter's tooling is in place. A specification commit with no corresponding implementation commit is unusual but not alarming — someone drafted ahead of schedule. An implementation commit with no corresponding specification commit, changing behavior with nothing under `specs/` to justify it, is exactly the shape a hand-written hotfix takes, and it is a shape a script can flag the moment it looks for the pattern. That commit-pairing check is the one that would have caught this chapter's opening scenario, on the hotfix commit itself, three weeks before the regeneration that erased it.
 
 Notice what the convention does not ask for. It does not ask an architect to write code, and it does not ask an agent to have opinions about business rules — each commit stays inside the authority Chapter 8's Single Responsibility principle already assigned it, applied now to a unit of history instead of a unit of document. A repository that instead interleaves spec edits and implementation edits inside single, mixed commits loses this property immediately: a reviewer opening one such commit cannot tell, without reading every line, whether they are being asked to approve a business decision or a mechanical consequence of one already approved elsewhere, and the two questions deserve different reviewers asking different things. Two commits, cleanly separated and cross-referenced by hash, is a small convention with an outsized effect on how fast a pull request actually gets reviewed, because nobody has to first reverse-engineer which parts of the diff are the decision and which parts are the derivation.
 
@@ -1825,21 +1896,20 @@ Every specification's header, per Chapter 9, carries a `version` field, and it f
 
 The Changelog section, ninth and last in Chapter 9's template, is where each bump gets one entry, dated and attributed, stating which clauses changed and why:
 
-```markdown
-## Changelog
+### SPEC-PAY-042: Transaction Confirmation Notifications
 
-### 1.2.0 — 2026-09-10
-- MINOR: Added N-6, capping retry attempts during a declared provider
-  outage window, to prevent retry storms (see 12.6).
+#### 9. Changelog
+
+**1.2.0 — 2026-09-10**
+- MINOR: Added N-6, suspending retries during a declared provider outage window, to prevent retry storms.
 - Owner: payments-guild
 
-### 1.1.0 — 2026-06-02
+**1.1.0 — 2026-06-02**
 - MINOR: Added SMS as an opt-in delivery channel (N-3).
 - Owner: payments-guild
 
-### 1.0.0 — 2026-03-14
+**1.0.0 — 2026-03-14**
 - Initial active version.
-```
 
 A changelog entry earns the same discipline as a normative statement: it names the clause that changed, not just "improved retry logic," because "improved retry logic" tells a reader nothing they can check against the document, while "added N-6" tells them exactly where to look. A specification with a `version` field and no changelog entries to justify its current number is a specification whose version history cannot be trusted, which defeats the entire purpose of stating a version at all.
 
@@ -1851,9 +1921,9 @@ Downstream of the version number, the question a dependent specification actuall
 
 Chapter 9 named the four values a specification's `status` field moves through — draft, review, active, deprecated — and promised the machinery behind the lifecycle would arrive here. The machinery is a review flow gated on exactly the same fields the header already carries.
 
-A specification enters `draft` the moment a `specs/` file exists with that status, authored by anyone on the `owner` team. It moves to `review` when the author opens a pull request, and the pull request's required reviewers are computed directly from the `owner` field — no separate access-control list to maintain, because Chapter 9's header already named who is accountable. A `review`-status document cannot merge to the branch that CI treats as authoritative until an approving review lands from someone on that team, which is the mechanical enforcement of Chapter 8's Single Responsibility principle: only the team whose reason-to-change this document represents can move it forward.
+A specification enters `draft` the moment a `specs/` file exists with that status, authored by anyone on the `owner` team. It moves to `review` when the author opens a pull request, and back to `draft` if the review rejects it, and the pull request's required reviewers are computed directly from the `owner` field — no separate access-control list to maintain, because Chapter 9's header already named who is accountable. A `review`-status document cannot merge to the branch that CI treats as authoritative until an approving review lands from someone on that team, which is the mechanical enforcement of Chapter 8's Single Responsibility principle: only the team whose reason-to-change this document represents can move it forward.
 
-Approval flips `status` to `active` and stamps the version the Changelog's newest entry names. From that point, the specification governs shipped behavior, and any implementation commit citing it, per 12.1, is checked against exactly this version. Deprecation happens the same way, in reverse: a successor specification's `supersedes` field names the old identifier, and the old document's `status` flips to `deprecated` in the same pull request that introduces the replacement, never as an afterthought days later — which closes the gap Chapter 9 warned about, where a `deprecated` document left undated for a week is quietly still governing something somewhere.
+Approval moves `status` from `review` to `active` and stamps the version the Changelog's newest entry names. From that point, the specification governs shipped behavior, and any implementation commit citing it, per 12.1, is checked against exactly this version. Deprecation happens the same way, in reverse: a successor specification's `supersedes` field names the old identifier, and the old document's `status` flips to `deprecated` in the same pull request that introduces the replacement, never as an afterthought days later — which closes the gap Chapter 9 warned about, where a `deprecated` document left undated for a week is quietly still governing something somewhere.
 
 ## 12.4 Drift detection
 
@@ -1861,7 +1931,7 @@ Three mechanical checks catch a specification and its code the moment they disag
 
 **Schema Check** validates that every route, message payload, or stored record a service actually produces or accepts matches its specification's Data Model exactly — no field the schema does not declare, no declared field silently missing. This is Chapter 6's `additionalProperties: false` enforced continuously in production traffic or in a contract-testing harness, rather than checked once at code-review time and never again.
 
-**Exhaustive Error Coverage Check** re-runs Chapter 10's spec-coverage computation on every commit rather than once at merge time, and it is the specific check that would have caught this chapter's opening scenario on the regeneration commit: a Failure Matrix row or decision-table rule with no code path that can produce it — or, just as tellingly, a code path that returns an error no Failure Matrix row names — fails the build immediately, before the drifted behavior ships a second time.
+**Exhaustive Error Coverage Check** re-runs Chapter 10's spec-coverage computation on every commit rather than once at merge time: every `N-`, `P-`, `Q-`, and `I-` clause, every Failure Matrix row, and every State Rules row needs at least one test citing it, and a clause that lands without one fails the build immediately. The check also runs in reverse — a test or a code path that returns an error no Failure Matrix row names fails the build too. It would not have caught this chapter's opening scenario, and it is worth being exact about why: the hotfix changed a comparison, added no error and no clause, and spec coverage read a hundred percent before and after. A behavior change with nothing under `specs/` behind it is what the commit-pairing check from 12.1 exists to catch, and 12.5 puts that check in the same pipeline.
 
 **Spec-to-Code Traceability Tagging** is the mechanism Chapter 11's agent instruction file already required and this section formalizes: every generated public function carries a machine-readable tag naming the specification and section it implements.
 
@@ -1888,7 +1958,9 @@ jobs:
   conformance:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - name: Schema Check
         run: meridian-lint schema-check --specs specs/ --src src/
       - name: Exhaustive Error Coverage Check
@@ -1896,10 +1968,12 @@ jobs:
       - name: Traceability Check
         run: meridian-lint trace-check --specs specs/ --src src/
       - name: Spec Structure Check
-        run: python tools/check_manuscript.py specs/
+        run: python tools/spec_lint.py specs/
+      - name: Commit Pairing Check
+        run: meridian-lint pairing-check --specs specs/ --src src/
 ```
 
-Four steps, each one a deterministic pass or fail with no human judgment involved, mirroring Chapter 10's Three Gates at the level of the repository rather than a single change. `meridian-lint` is a fictional tool standing in for whatever a team builds or adopts; what matters is not its name but its position in the pipeline — before review, blocking merge, and reporting a specific clause or tag on failure rather than a generic red X a reviewer has to investigate from scratch. The fourth step, spec structure, is Chapter 9's own linter, reused here rather than reinvented, because a specification whose section numbering has drifted out of the nine-section template is a specification whose citations — and whose traceability tags — are about to start pointing at the wrong thing.
+Five steps, each one a deterministic pass or fail with no human judgment involved, mirroring Chapter 10's Three Gates at the level of the repository rather than a single change. `meridian-lint` is a fictional tool standing in for whatever a team builds or adopts; what matters is not its name but its position in the pipeline — before review, blocking merge, and reporting a specific clause or tag on failure rather than a generic red X a reviewer has to investigate from scratch. The fourth step, spec structure, is a structural linter for the nine-section template of Chapter 9, because a specification whose section numbering has drifted out of the nine-section template is a specification whose citations — and whose traceability tags — are about to start pointing at the wrong thing. The fifth step is the commit-pairing check from 12.1, which reads history rather than files and is the reason the checkout fetches every commit.
 
 ## 12.6 Handling the hotfix
 
@@ -1907,7 +1981,7 @@ Return to the opening scenario with the reverse-drift procedure Chapter 4 promis
 
 The procedure has four steps, and they run in the days immediately following the incident, not months later when someone happens to notice the drift. First, **record the divergence** the moment the hotfix ships: a ticket, linked from the deploy that shipped it, stating plainly that production code and `SPEC-ACCT-003` now disagree, with an owner and a deadline measured in days. Second, **read the hand-written fix as evidence**, not as a nuisance to clean up — the boundary-condition comparison the engineer changed at two in the morning is, read carefully, a missing clause: `SPEC-ACCT-003` never stated how the daily-limit window behaves across a UTC day boundary, and the fix is the specification the engineer would have written if there had been time. Third, **add the clause**, formally, through the review flow 12.3 describes: a new `N-` statement fixing the exact boundary behavior, a version bump, a changelog entry. Fourth, **regenerate the module** against the amended specification, so that Chapter 10's derived test suite now contains a test for this exact boundary case, and the fix survives every future regeneration because it is now something the specification states rather than something a human remembers happened once.
 
-The two rules Chapter 4 promised would keep this from becoming a loophole are exactly the ones 12.4's tooling now enforces without anyone having to remember to check. The divergence is recorded where the conformance linter can see it — an implementation commit with no specification commit behind it, exactly the pattern 12.1 described as flaggable — so a hotfix whose repair ticket is still open next week fails CI on a subsequent, unrelated change, rather than aging quietly forever. And the deadline is short, because a divergence the linter can see and nobody has closed is not a hotfix anymore. It is spec drift with a paper trail, which is better than spec drift without one, but it is still the condition this entire chapter exists to prevent.
+The two rules Chapter 4 promised would keep this from becoming a loophole are exactly the ones 12.5's pipeline now enforces without anyone having to remember to check. The divergence is recorded where the conformance linter can see it: the hotfix commit carries a `Divergence:` trailer naming `SPEC-ACCT-003` and a repair date, which is the only form in which the pairing check accepts an implementation commit with no specification commit behind it. Once that date passes with no specification commit closing the divergence, the check fails CI on a subsequent, unrelated change, rather than letting the hotfix age quietly forever. And the deadline is short, because a divergence the linter can see and nobody has closed is not a hotfix anymore. It is spec drift with a paper trail, which is better than spec drift without one, but it is still the condition this entire chapter exists to prevent.
 
 Notice, finally, what the procedure did not require: nobody asked the on-call engineer to write `SPEC-ACCT-003`'s new clause at two in the morning, and nobody asked them to justify the one-line fix to a review board before deploying it. The urgency and the discipline operate on different clocks, which is the entire reconciliation this chapter offers between Chapter 4's Golden Rule and the reality of an incident. The urgent clock says fix the page now, by whatever means work, because revenue and trust are both bleeding while the withdrawal bug is live. The disciplined clock says the specification learns what happened within days, through the same review flow every other change goes through, because a fix that only the urgent clock ever sees is a fix the rest of the organization — the next engineer, the next agent, the next regeneration — will never know existed until it needs it and finds it gone.
 
@@ -1917,9 +1991,9 @@ That two-clock reconciliation is worth carrying forward as the chapter's actual 
 
 - A specification change and its regenerated implementation belong in two linked commits, authored by different parties, so a reviewer arguing about the business rule reviews exactly the commit that states it.
 - A specification's `version` field follows semantic versioning: MAJOR for a broken guarantee, MINOR for a backward-compatible addition, PATCH for a clarification with no semantic change — and every bump gets one Changelog entry naming the clause that moved.
-- The status lifecycle from Chapter 9 is enforced by a review flow gated on the header's own fields: `owner` computes required reviewers, approval flips `draft` to `active`, and a successor's `supersedes` field flips the old document to `deprecated` in the same pull request.
+- The status lifecycle from Chapter 9 is enforced by a review flow gated on the header's own fields: `owner` computes required reviewers, approval moves `review` to `active`, and a successor's `supersedes` field flips the old document to `deprecated` in the same pull request.
 - Drift detection runs three mechanical checks continuously: a Schema Check against the Data Model, an Exhaustive Error Coverage Check re-running spec coverage on every commit, and Spec-to-Code Traceability Tagging joining every function to the clause it claims to implement.
-- A conformance linter belongs in CI, before human review, blocking merge on any of the three drift checks or on Chapter 9's own structural rules, and it reports a specific clause or tag rather than a generic failure.
+- A conformance linter belongs in CI, before human review, blocking merge on any of the three drift checks, on the commit-pairing check, or on Chapter 9's structural rules, and it reports a specific clause or tag rather than a generic failure.
 - A production hotfix is not itself a violation of the Golden Rule; leaving it unrepaired is. The reverse-drift procedure records the divergence immediately, reads the hand-written fix as evidence of a missing clause, adds that clause through the normal review flow, and regenerates so the fix survives every future regeneration instead of being quietly overwritten by the next one.
 - A drift check that only runs after merge only tells a team what has already gone wrong; the entire value of this chapter's tooling is catching the disagreement before it ships a second time.
 
@@ -1950,7 +2024,7 @@ The Omniprompt is usually easy to spot from the outside and hard to fix from the
 
 **Symptom.** High-gradient, unquantified language standing in for a testable requirement: "handle errors robustly and gracefully," "the interface must be fast, intuitive, and responsive," "make sure the system scales well under load."
 
-**Example.** A performance requirement written as "the checkout page should feel snappy even during a flash sale," with no number anywhere near it.
+**Example.** An error-handling requirement written as "handle errors during checkout robustly and gracefully," with no error named anywhere near it — or its performance twin, "the checkout page should feel snappy even during a flash sale," with no number anywhere near it.
 
 **Consequence.** An agent facing a Handwave inserts an empty `try/except`, hallucinates a generic error message, or ignores concurrency altogether, because "robust" and "snappy" have no formal referent to synthesize code against — Chapter 5's argument about unquantified adjectives, restated as a symptom with a name.
 
@@ -1996,11 +2070,11 @@ Domain Leakage is the smell most likely to pass an ordinary review unremarked, b
 
 **Symptom.** An invariant stated once, clearly, in the specification everyone reads, and enforced by no test anywhere in the suite.
 
-**Example.** Chapter 8's `PaymentGatewayPort`, whose `I-1` requires every adapter to deduplicate a charge within a sixty-second idempotency window, with no conformance test run against Stripe, Adyen, or the CI test double to confirm any of the three actually does.
+**Example.** Chapter 8's `PaymentGatewayPort`, whose `I-1` requires every adapter to deduplicate a charge within a sixty-second idempotency window, with no conformance test run against the primary payment provider's adapter, the fallback payment provider's adapter, or the CI test double to confirm any of the three actually does.
 
 **Consequence.** The specification and the team both believe the system has a property it does not verifiably have, which Chapter 3 already named worse than having no stated invariant at all, because the false confidence suppresses the very scrutiny that would have caught the gap.
 
-**Cure.** Normalize Modal Verbs (Chapter 14). Many ghost invariants begin as a `MUST` in the abstract port and quietly become a `SHOULD` somewhere in an adapter's own restatement of the rule, and it is the weakened modal that lets an implementer treat the obligation as negotiable. Forcing every restatement back to the same uppercase keyword the invariant actually requires surfaces the question a `SHOULD` lets slide: if this is genuinely non-negotiable, where is the test that fails when it is violated?
+**Cure.** Normalize Modal Verbs (Chapter 14). Many ghost invariants begin as a `MUST` in the abstract port and quietly become a `SHOULD` somewhere in an adapter's own restatement of the rule, and it is the weakened modal that lets an implementer treat the obligation as negotiable. Forcing every restatement back to the same uppercase keyword the invariant actually requires surfaces the question a `SHOULD` lets slide: if this is genuinely non-negotiable, where is the test that fails when it is violated? The refactoring's last step answers it, and Chapter 8 already named the answer: a conformance test run against every adapter, without which the normalized keyword is only a louder ghost.
 
 Not every Ghost Invariant announces itself through a weakened modal, and it is worth naming the quieter variant too. Some are simply never restated anywhere an implementer would see them while writing an adapter — the invariant lives in the abstract port's document and nowhere else, and an engineer implementing a third adapter six months later never opens that file at all. Normalizing the modal verb only helps once the invariant is at least visible; the prerequisite, which Chapter 11's context budgeting already assumes, is that every adapter task actually loads the port's specification before Execute begins.
 
@@ -2024,7 +2098,7 @@ Read the paragraph above once more and count the states it actually implies: pen
 
 **Consequence.** A generator satisfies the example with a hardcoded special case exactly as readily as with a correct general rule, because a single input-output pair does not distinguish between the two — the failure mode Chapter 10 built an entire chapter's argument for property-based testing around.
 
-**Cure.** Extract Invariant from Examples (Chapter 14), the refactoring that takes the worked example and derives the universal property it was always gesturing at — here, that a discount never exceeds the subtotal and a final price is never negative — so the specification states the rule instead of one instance of it.
+**Cure.** Extract Invariant from Examples (Chapter 14), the refactoring that takes the worked example and derives the universal property it was always gesturing at — here, that a final price never exceeds the subtotal, is never negative, and equals what remains after each code removes its rate's share of the running total — so the specification states the rule instead of one instance of it.
 
 This smell is deceptive because an example is genuinely useful — Chapter 10 kept the ninety-dollar cart in the suite as a regression test even after the property test took over the load-bearing work. The defect is not the presence of an example; it is the absence of anything beside it. A document with one worked case and a general rule is well specified. A document with only the worked case has mistaken an illustration for the thing it was supposed to illustrate.
 
@@ -2056,20 +2130,20 @@ The test for this smell is almost mechanical, which is what makes it one of the 
 
 **Symptom.** A specification that still exists in the repository, still carries a `status` of `active`, and no longer describes what the code actually does — and, crucially, that nobody on the team trusts enough to read before making a change.
 
-**Example.** `SPEC-ACCT-003` at the moment just before Chapter 12's on-call engineer's fix: nothing wrong with the document on its face, and already quietly out of step with production behavior around a boundary condition the document had never addressed.
+**Example.** `warehouse-allocation.md`, an Inventory document of fourteen hundred lines: `status: active`, last edited two years ago, describing an allocation scheme across three warehouses of which Meridian has since closed one. Inventory's engineers read the code instead, and a new hire is told in the first week not to trust the file.
 
-**Consequence.** An agent asked to regenerate against a Zombie Spec reproduces the stale document faithfully, silently reintroducing behavior a human already fixed by hand — exactly Chapter 12's opening incident, replayed a month later on an unrelated ticket.
+**Consequence.** An agent asked to regenerate against a Zombie Spec reproduces the stale document faithfully, silently reintroducing behavior the code left behind long ago — the mechanism of Chapter 12's opening incident, at the scale of a whole document instead of one missing clause.
 
 **Cure.** Extract Bounded Context Spec (Chapter 14) resurrects a zombie by carving a small, currently accurate document out of whatever the team can still verify against production, rather than trying to rehabilitate the whole stale file at once; Chapter 12's reverse-drift procedure is what keeps a freshly resurrected document from decaying the same way twice.
 
-A Zombie Spec is the one smell in this catalog that a spec review, on its own, is structurally unable to catch, because the document being reviewed is not the one that is wrong — the disagreement lives between the document and a production system nobody is comparing it against in the room. Detecting a Zombie Spec is Chapter 12's job, not this chapter's: the drift-detection tooling that checks a specification against running behavior is the only mechanism with visibility into both sides of the gap at once.
+A Zombie Spec is the one smell in this catalog that a spec review, on its own, can suspect and cannot confirm, because the document being reviewed is not the one that is wrong — the disagreement lives between the document and a production system nobody is comparing it against in the room. A reviewer who asks the detection question and gets a shrug has a suspect. Confirming it is Chapter 12's job, not this chapter's: the drift-detection tooling that checks a specification against running behavior is the only mechanism with visibility into both sides of the gap at once.
 
 ## Summary
 
 | Smell | Detection question | Refactoring |
 | :--- | :--- | :--- |
 | The Omniprompt | Does this file have more than one reason to change? | Extract Bounded Context Spec |
-| The Handwave | Could two competent engineers implement this sentence differently and both be right? | Introduce Failure Matrix |
+| The Handwave | Could two competent engineers implement this sentence with observably different behavior and both claim to conform? | Introduce Failure Matrix |
 | Syntactic Micromanagement | Does this clause name a variable, a loop, or an algorithm instead of an outcome? | Replace Procedure with Postcondition |
 | Domain Leakage | Would this clause survive swapping the database or the framework? | Invert Infrastructure Dependency |
 | Happy Path Only | Does this document say anything about what happens when something goes wrong? | Introduce Failure Matrix |
@@ -2097,7 +2171,7 @@ Eleven questions, each short enough to ask out loud in the middle of a review wi
 
 Return to the review that opened Chapter 13, the one where five engineers each sensed a defect nobody could name. Suppose the same five reconvene the following week, on the same draft, now carrying the catalog from that chapter in hand. The meeting runs differently from the first minute. The reviewer who said a paragraph felt "kind of vague" points at it and says "Handwave" instead, and the room already knows what that means and what fixing it looks like. The reviewer who sensed something missing from the state transitions says "Prose State Machine" and sketches the missing `REFUNDING` state on the whiteboard before anyone asks. By the end of the afternoon, the document that took fifteen minutes to approve wrongly the first time takes three hours to fix correctly, and every one of those three hours is spent applying a named, repeatable procedure rather than groping for a fix that might or might not address whatever was actually wrong.
 
-This chapter is those procedures, one per smell cataloged in Chapter 13, in the format Martin Fowler used for code refactorings and this book borrows for specifications: a stated Motivation for why the transformation is worth the effort, a step-by-step Mechanics section precise enough to follow without inventing anything new, and a worked Example showing the document before and after side by side. Two of the nine refactorings below cure two smells each, because Chapter 13 already found that Omniprompt and Zombie Spec share a root cause, as do Handwave and Happy Path Only — a fact this chapter's structure makes visible on the page rather than hides behind nine separate, superficially distinct headings.
+This chapter is those procedures, one for every smell cataloged in Chapter 13, in the format Martin Fowler used for code refactorings and this book borrows for specifications: a stated Motivation for why the transformation is worth the effort, a step-by-step Mechanics section precise enough to follow without inventing anything new, and a worked Example showing the document before and after side by side. Two of the nine refactorings below cure two smells each, because Chapter 13 already found that Omniprompt and Zombie Spec share a root cause, as do Handwave and Happy Path Only — a fact this chapter's structure makes visible on the page rather than hides behind nine separate, superficially distinct headings.
 
 ## 14.1 Replace Prose with State Table
 
@@ -2114,16 +2188,20 @@ This chapter is those procedures, one per smell cataloged in Chapter 13, in the 
 | Initial State | Triggering Event | Guard Condition | Final State | Side Effect (Port) |
 | :--- | :--- | :--- | :--- | :--- |
 | `PENDING` | `PAYMENT_RECEIVED` | Amount equals order total | `PAID` | `WarehousePort.reserveStock()` |
-| `PENDING` | `PAYMENT_FAILED` | None | `FAILED` | `NotificationPort.sendAlert()` |
+| `PENDING` | `PAYMENT_RECEIVED` | Amount differs from order total | *No change* | Return error `AMOUNT_MISMATCH` |
+| `PENDING` | `PAYMENT_FAILED` | None | `CANCELLED` | `NotificationPort.sendAlert()` |
 | `PENDING` | `USER_CANCELLED` | None | `CANCELLED` | None |
 | `PAID` | `USER_CANCELLED` | Shipment not yet dispatched | `REFUNDING` | `PaymentPort.issueRefund()` |
 | `PAID` | `SHIPMENT_DISPATCHED` | Tracking code present | `SHIPPED` | `NotificationPort.sendTracking()` |
-| `SHIPPED` | `USER_CANCELLED` | Not permitted | *No change* | Return error `ILLEGAL_ACTION` |
+| `PAID` | `SHIPMENT_DISPATCHED` | Tracking code absent | *No change* | Return error `MISSING_TRACKING_CODE` |
+| `SHIPPED` | `USER_CANCELLED` | None | *No change* | Return error `ILLEGAL_ACTION` |
 | `REFUNDING` | `REFUND_SETTLED` | Confirmation from payment gateway | `REFUNDED` | `NotificationPort.sendReceipt()` |
 
-Seven rows, one per transition, and the `REFUNDING` state the prose never named now has a row of its own, entered from exactly one place and exiting to exactly one place. Notice too that `SHIPPED` accepting a `USER_CANCELLED` event and refusing it with a named error is itself a row — the prose's "the customer can cancel it only if it has not yet shipped" reads as a simple restriction, and the table version makes the refusal a first-class, testable transition rather than an implicit absence.
+- N-1: An event arriving in a state that has no row for it **MUST** be rejected with `ILLEGAL_ACTION` and **MUST NOT** change the order's state.
 
-A completeness check follows directly from the same table Chapter 7 described for decision tables: walk every state and confirm every event the domain can raise has a row from that state, even if the row's outcome is only a named error. `PENDING` accepts three events in the table above and rejects nothing silently; if a fourth event existed in the business — say, a `PAYMENT_PARTIALLY_RECEIVED` signal from a split-tender purchase — its absence from the table would be visible as a gap in the "Initial State" column rather than hidden inside a paragraph nobody re-read carefully enough to notice the omission. Once the table exists, generating the Mermaid `stateDiagram-v2` Chapter 6 already demonstrated is mechanical: one arrow per row, one state per distinct value in the Initial State and Final State columns, with no editorial judgment left for the diagram to introduce.
+Nine rows, one per transition, with a guard's failure counted as a transition of its own, and the `REFUNDING` state the prose never named now has a row of its own, entered from exactly one place and exiting to exactly one place. Notice too that `SHIPPED` accepting a `USER_CANCELLED` event and refusing it with a named error is itself a row — the prose's "the customer can cancel it only if it has not yet shipped" reads as a simple restriction, and the table version makes the refusal a first-class, testable transition rather than an implicit absence.
+
+A completeness check follows directly from the same table Chapter 7 described for decision tables: walk every state and confirm every event the domain can raise has a row from that state, even if the row's outcome is only a named error. `PENDING` accepts three events in the table for `FSM-ORD-01`, both outcomes of its one guard have a row, and `N-1` names the default for every pair the table omits, so nothing is rejected silently; if a fourth event existed in the business — say, a `PAYMENT_PARTIALLY_RECEIVED` signal from a split-tender purchase — its absence from the table would be visible as a missing row under `PENDING` rather than hidden inside a paragraph nobody re-read carefully enough to notice the omission. Once the table exists, generating the Mermaid `stateDiagram-v2` Chapter 6 already demonstrated is mechanical: one arrow per row, one state per distinct value in the Initial State and Final State columns, with no editorial judgment left for the diagram to introduce.
 
 ## 14.2 Extract Bounded Context Spec
 
@@ -2131,7 +2209,7 @@ A completeness check follows directly from the same table Chapter 7 described fo
 
 **Mechanics.** Identify the actual bounded contexts mixed inside the document by asking, for each section, which team or actor would legitimately request a change to it — Chapter 8's Single Responsibility test applied section by section rather than to the file as a whole. Group sections by that answer. For each group, create a new specification file, with its own identifier, owner, and version, under its own domain directory. Replace every place the original document referred to another group's concern with a reference by identifier — a `depends_on` entry, or a named port or event the other document now owns — rather than inline detail. For a Zombie Spec specifically, extract only the subset the team can currently verify against production; leave the rest deprecated rather than attempting to rehabilitate material nobody can confirm is still true.
 
-**Example.** Before, `checkout-core.md`, two thousand one hundred lines mixing registration validation, payment gateway fees, fraud thresholds, shipping rates, and UI copy under one heading, owned by no single team. After, five documents: `specs/modules/identity/registration-validation.md`, owned by Identity; `specs/modules/payments/fee-schedule.md`, owned by Payments; `specs/modules/fraud/scoring-thresholds.md`, owned by the fraud team; `specs/modules/logistics/shipping-rates.md`, owned by Logistics; and a slimmed `specs/modules/checkout/checkout-orchestration.md`, owned by Checkout, whose only remaining content is the sequence in which the other four modules are called and what the till does with each result, each other module referenced by identifier rather than restated.
+**Example.** Before, `checkout-core.md`, two thousand one hundred lines mixing registration validation, payment gateway fees, fraud thresholds, shipping rates, and UI copy under one heading, owned by no single team. After, five documents: `specs/modules/identity/registration-validation.md`, owned by Identity; `specs/modules/payments/fee-schedule.md`, owned by Payments; `specs/modules/fraud/scoring-thresholds.md`, owned by the fraud team; `specs/modules/logistics/shipping-rates.md`, owned by Logistics; and a slimmed `specs/modules/checkout/checkout-orchestration.md`, owned by Checkout, whose only remaining content is the sequence in which the other four modules are called and what the till does with each result, each other module referenced by identifier rather than restated. The button copy leaves the specification tree entirely for the design system's content file, because no clause ever depended on it.
 
 Applied to a Zombie Spec instead of an Omniprompt, the same mechanics run against a different kind of uncertainty. There is no confident five-way split to make, because the team extracting the document does not yet know how much of it is still true. The discipline is to verify each candidate section against current production behavior — a query against live data, a manual test against the running system — before it earns a place in the resurrected document, and to leave everything unverified in a clearly marked, deprecated remainder rather than silently carrying it forward. A resurrected specification that is honestly thirty lines and entirely true is worth more than the original two thousand that nobody could vouch for, and Chapter 16's reverse-specification procedure is this same extraction technique run against an entire undocumented legacy system rather than one stale file.
 
@@ -2139,14 +2217,14 @@ Applied to a Zombie Spec instead of an Omniprompt, the same mechanics run agains
 
 **Motivation.** A specification that describes error handling in vague adjectives leaves a generator nothing formal to implement against, and one that omits failure handling entirely leaves the identical gap with an even more misleading appearance of completeness, since the happy path reads as though it were the whole story. Both the Handwave and Happy Path Only cure the same way, because both are, structurally, a Failure Matrix that was never written.
 
-**Mechanics.** Walk every dependency the operation touches and ask what happens when it is unavailable, slow, or returns something unexpected — this produces the infrastructure-error rows. Walk every business rule the operation enforces and ask what happens when a caller violates it — this produces the business-error rows. Walk the operation's own input contract and ask what happens when a caller sends something the schema rejects — this produces the contract-error rows. For each row, name a domain-specific error code, its category, and the required system action, following the four-column format Chapter 7 introduced. Delete the vague sentence, or the silent gap, the matrix now replaces.
+**Mechanics.** Walk every dependency the operation touches and ask what happens when it is unavailable, slow, or returns something unexpected — this produces the infrastructure-error rows. Walk every business rule the operation enforces and ask what happens when a caller violates it — this produces the business-error rows. Walk the operation's own input contract and ask what happens when a caller sends something the schema rejects — this produces the contract-error rows. For each row, name a domain-specific error code, its category, and the required system action, following the format Chapter 7 introduced — five columns there, including the transport status code, which the example here leaves to the adapter's own specification. Where the vague sentence was a performance claim, the row's condition carries the number as a named time budget, so the adjective becomes a threshold with a stated consequence. Delete the vague sentence, or the silent gap, the matrix now replaces.
 
 **Example.** Before: "Handle errors during checkout robustly and gracefully." After:
 
 | Error Condition | Category | Domain Code | Required Action |
 | :--- | :--- | :--- | :--- |
-| Card issuer declines the charge | Business Error | `CARD_DECLINED` | Reject order; prompt for another payment method |
-| Payment gateway does not respond within 3 seconds | Infra Error | `GATEWAY_TIMEOUT` | Retry once; if still failing, fail the order and notify the customer |
+| Card issuer declines the charge | Business Error | `CHARGE_DECLINED` | Reject order; prompt for another payment method |
+| Payment gateway does not respond within `PaymentGatewayPort`'s time budget | Infra Error | `GATEWAY_TIMEOUT` | Retry once; if still failing, fail the order and notify the customer |
 | Warehouse confirms only partial stock availability | Business Error | `PARTIAL_FULFILLMENT` | Reject order; offer a partial-quantity order for confirmation |
 | Cart payload omits a required shipping field | Contract Error | `MALFORMED_CART` | Reject with the missing field named in the response |
 
@@ -2164,20 +2242,26 @@ The same mechanics apply unchanged when the starting point is Happy Path Only ra
 
 ```python
 from dataclasses import dataclass
+from enum import Enum
+
+class Currency(Enum):
+    USD = "USD"
+    EUR = "EUR"
+    GBP = "GBP"
 
 @dataclass(frozen=True)
 class Money:
     cents: int
-    currency: str
+    currency: Currency
 
     def __post_init__(self) -> None:
+        if not isinstance(self.currency, Currency):
+            raise ValueError("currency must be a member of Currency")
         if self.cents < 0:
             raise ValueError("Money cannot be negative")
-        if len(self.currency) != 3 or not self.currency.isupper():
-            raise ValueError("currency must be a 3-letter uppercase code")
 ```
 
-A negative balance is no longer a value that reaches a validation branch and is rejected at runtime. It is a value `Money` cannot be constructed to hold, which is Chapter 3's precondition-by-construction argument made concrete for exactly the field type Chapter 15's ledger will build its entire domain layer around.
+A negative balance is no longer a value that reaches a validation branch and is rejected at runtime. It is a value `Money` cannot be constructed to hold, and `"ZZZ"` is no longer a currency, because the set of currencies is closed — which is Chapter 3's precondition-by-construction argument made concrete for exactly the field type Chapter 15's ledger will build its entire domain layer around.
 
 The refactoring is worth applying even to fields that look harmless in isolation, because the cost of skipping one compounds across a codebase rather than staying contained to the field where the shortcut was taken. A bare `str` for an email address means every function that receives one has to decide, independently, whether to trust it or re-validate it, and a codebase with forty call sites making that decision forty separate times is a codebase with, at minimum, thirty-nine chances to get the validation subtly wrong or skip it entirely. A single `EmailAddress` value object collapses all forty decisions into one, made once, at the only place a malformed value could ever have entered the system.
 
@@ -2185,14 +2269,15 @@ The refactoring is worth applying even to fields that look harmless in isolation
 
 **Motivation.** A requirement stated only as worked examples is satisfied exactly as well by a hardcoded special case as by a correct general rule, because a finite set of input-output pairs does not distinguish between the two. This is the cure for Example as Specification.
 
-**Mechanics.** Collect every worked example the specification offers for the requirement. Identify the property every one of them satisfies — not the specific numbers, but the relationship between input and output that would still hold for an example nobody wrote down. State that property as a numbered invariant clause, quantified over the whole space of legitimate inputs rather than over the handful enumerated. Keep the original examples in the test suite as named regression cases, now sitting alongside the property test the invariant implies, rather than deleting them.
+**Mechanics.** Collect every worked example the specification offers for the requirement. Identify the property every one of them satisfies — not the specific numbers, but the relationship between input and output that would still hold for an example nobody wrote down. State that property as a numbered invariant clause, quantified over the whole space of legitimate inputs rather than over the handful enumerated. Check that the clause pins the rule and not merely its bounds: if a function returning a constant satisfies it, keep extracting. Keep the original examples in the test suite as named regression cases, now sitting alongside the property test the invariant implies, rather than deleting them.
 
 **Example.** Before: "For example, a hundred-dollar cart with a ten-percent discount code should total ninety dollars." After:
 
 - I-1: For every cart, `FinalPrice(cart) ≤ Subtotal(cart)`.
 - I-2: For every cart, `FinalPrice(cart) ≥ 0`.
+- I-3: For every cart, each promo code in order removes `floor(running_total × rate)` from the running total, which starts at `Subtotal(cart)`, and `FinalPrice(cart)` is the total left after the last code.
 
-The ninety-dollar example survives, in the test suite, as `test_ten_percent_discount_on_hundred_dollar_cart`, a single named case among the hundreds Chapter 10's property test now generates and checks against `I-1` and `I-2` directly.
+The ninety-dollar example survives, in the test suite, as `test_ten_percent_discount_on_hundred_dollar_cart`, a single named case among the hundred per run Chapter 10's property test now generates and checks against `I-1`, `I-2`, and `I-3` directly. `I-3` is the clause that does the pinning: the two bounds hold for a function that returns zero, and only the equality rules it out.
 
 ## 14.6 Normalize Modal Verbs
 
@@ -2200,7 +2285,7 @@ The ninety-dollar example survives, in the test suite, as `test_ten_percent_disc
 
 **Mechanics.** Locate every restatement of the invariant across the specification tree — in adapter documents, in onboarding guides, in code comments that quote it. Compare each restatement's modal verb against the original clause's. Replace any restatement that weakens the modal with the original's exact keyword. For each corrected restatement, confirm a conformance test exists that would fail if the invariant were violated at that specific site; if none exists, write one before considering the refactoring complete.
 
-**Example.** Before, in an adapter-specific document: "The Stripe adapter should honor the sixty-second idempotency window." After: "The Stripe adapter **MUST** honor the sixty-second idempotency window defined in `I-1` of `PaymentGatewayPort`," paired with a conformance test that calls the adapter's `charge` method twice with the same idempotency key and asserts exactly one charge resulted, run against Adyen and the CI test double as well, so all three adapters answer to the identical, unweakened obligation.
+**Example.** Before, in an adapter-specific document: "The primary payment provider's adapter should honor the sixty-second idempotency window." After: "The primary payment provider's adapter **MUST** honor the sixty-second idempotency window defined in `I-1` of `PaymentGatewayPort`," paired with a conformance test that calls the adapter's `charge` method twice with the same idempotency key and asserts exactly one charge resulted, run against the fallback payment provider's adapter and the CI test double as well, so all three adapters answer to the identical, unweakened obligation.
 
 ## 14.7 Replace Procedure with Postcondition
 
@@ -2208,7 +2293,7 @@ The ninety-dollar example survives, in the test suite, as `test_ten_percent_disc
 
 **Mechanics.** Identify every clause naming a variable, a loop construct, or a named algorithm rather than an outcome. For each, ask what guaranteed effect the procedure produces — the actual property a caller can observe and depend on. State that effect as a postcondition, in the register Chapter 3 established: precise where code is precise, prose where prose is precise, and never a step-by-step description of execution. Delete the procedural clause entirely; nothing about the postcondition should reference the deleted mechanism.
 
-**Example.** Before: "Declare a variable `seen = {}`. Loop over the input array. For each element, check whether its `id` is already a key in `seen`; if not, add it to the output list and to `seen`." After: "Q-1: The output **MUST** contain no two entries sharing the same `id`, and **MUST** preserve the relative order of the first occurrence of each `id` in the input." The postcondition permits a hash set, a sorted-merge pass, or a single vectorized library call — whichever the generator's language makes fastest and most idiomatic — because none of those implementation choices affects whether `Q-1` itself holds.
+**Example.** Before: "Declare a variable `seen = {}`. Loop over the input array. For each element, check whether its `id` is already a key in `seen`; if not, add it to the output list and to `seen`." After: "Q-1: The output **MUST** contain exactly one entry for each distinct `id` in the input, and that entry **MUST** be the first input entry carrying that `id`. Q-2: Output entries **MUST** keep the relative order they had in the input." A weaker clause saying only that no two output entries share an `id` would be satisfied by an empty list; a postcondition has to state what survives as well as what is removed. The pair permits a hash set, a sorted-merge pass, or a single vectorized library call — whichever the generator's language makes fastest and most idiomatic — because none of those implementation choices affects whether `Q-1` and `Q-2` hold.
 
 ## 14.8 Invert Infrastructure Dependency
 
@@ -2224,8 +2309,12 @@ The port's own definition is worth writing down explicitly rather than leaving i
 
 **Postconditions**
 - Q-1: After a successful call, a subsequent read for the same `record.subscription_id` returns a `TaxRecord` equal to the one saved.
+- Q-2: On any failure, no stored record changes.
 
-Nothing in that contract mentions a table, a query verb, or a database product, and that silence is the entire point: any adapter — Postgres today, a different store after a migration nobody has proposed yet — can satisfy `Q-1` without `SPEC-BILL-017` ever needing to change.
+**Errors**
+- `TAX_RECORD_STORE_UNAVAILABLE` when the store cannot confirm the write.
+
+Nothing in that contract mentions a table, a query verb, or a database product, and that silence is the entire point: any adapter — Postgres today, a different store after a migration nobody has proposed yet — can satisfy `Q-1` and `Q-2` without `SPEC-BILL-017` ever needing to change.
 
 ## 14.9 Split Role-Specific View
 
@@ -2233,7 +2322,7 @@ Nothing in that contract mentions a table, a query verb, or a database product, 
 
 **Mechanics.** Partition the monolithic interface by the bounded context or role that actually consumes each part — the same partitioning Chapter 8's Interface Segregation Spec already argues for. Generate a scoped view for each partition from the same underlying source, never by hand-forking a duplicate, so the views cannot drift from the definition they were extracted from. Update the agent instruction file's routing rule, per Chapter 11's context budget, to load only the view matching a task's declared domain.
 
-**Example.** Before: one fifty-endpoint OpenAPI document, handed in full to every agent regardless of which domain's endpoint the task touches. After: `specs/modules/billing/billing.view.json`, `specs/modules/checkout/checkout.view.json`, and eight further domain-scoped views, each generated from the same underlying schema registry, each containing only the endpoints, fields, and discretionary options that belong to its own domain — so an agent implementing one Billing endpoint sees Billing's dozen fields and none of the other thirty-eight, and a `MAY`-level field two domains over is never close enough in context to be mistaken for license to touch.
+**Example.** Before: one fifty-endpoint OpenAPI document, handed in full to every agent regardless of which domain's endpoint the task touches. After: `specs/modules/billing/billing.view.json`, `specs/modules/checkout/checkout.view.json`, and eight further domain-scoped views, each generated from the same underlying schema registry, each containing only the endpoints, fields, and discretionary options that belong to its own domain — so an agent implementing one Billing endpoint sees Billing's dozen endpoints and none of the other thirty-eight, and a `MAY`-level field two domains over is never close enough in context to be mistaken for license to touch.
 
 ## Key Takeaways
 
@@ -2242,7 +2331,7 @@ Nothing in that contract mentions a table, a query verb, or a database product, 
 - Extract Bounded Context Spec cures both the Omniprompt and the Zombie Spec, because oversized and abandoned documents share one root cause: a boundary that no longer matches what actually changes together.
 - Introduce Failure Matrix cures both the Handwave and Happy Path Only, because vague failure language and absent failure language leave a generator the same missing formal vocabulary.
 - Replace Primitive with Value Object moves an invariant from a validation branch someone has to remember to write into a constructor that makes the violation impossible to construct in the first place.
-- Extract Invariant from Examples keeps the worked example as a regression test while adding the universal property that closes the gap a hardcoded special case could otherwise hide inside.
+- Extract Invariant from Examples keeps the worked example as a regression test while adding the rule-pinning universal property that closes the gap a hardcoded special case could otherwise hide inside.
 - Normalize Modal Verbs and Invert Infrastructure Dependency both repair a clause that was correct where it originated and corrupted only in a later restatement or a later addition of infrastructure detail — the fix is always to trace the corruption back to its source and correct it there.
 - Split Role-Specific View scales Interface Segregation to a whole platform's schema, generating scoped views from one source so an agent — or a reviewer — only ever sees the surface its actual task requires.
 
@@ -2291,26 +2380,32 @@ This module implements the pure domain core for financial transaction recording 
 
 - N-1: All monetary operations **MUST** be performed using fixed-precision integer arithmetic, expressed as an integer count of the currency's smallest unit — cents for two-decimal currencies.
 - N-2: Floating-point types (`float`, `double`) **MUST NOT** appear anywhere in this module's domain or application layers.
-- N-3: A `Transaction` **MUST NOT** transition to `POSTED` status unless every invariant in §4 holds simultaneously.
+- N-3: A `Transaction` **MUST NOT** transition to `POSTED` status unless every invariant in §4 and both N-4 and N-5 hold simultaneously.
+- N-4: A `Transaction` **MUST** contain at least two entries.
+- N-5: An `account_id` **MUST NOT** appear in both a `DEBIT` entry and a `CREDIT` entry of the same transaction.
+- N-6: Posting **MUST** act only on a `DRAFT` transaction; posting a `POSTED` or `REJECTED` transaction **MUST** leave it unchanged.
+- N-7: The entries of a `POSTED` transaction **MUST NOT** be modified or deleted.
 
 The commentary worth pausing on here is what N-2 buys beyond N-1's positive requirement. N-1 alone states what representation to use; N-2 forecloses the representation the domain must never fall back to, even accidentally, through a third-party library's default numeric type or an ORM's automatic column mapping. Stating the prohibition explicitly is what turns "we use integer cents" from a convention a reviewer has to remember into a rule Chapter 10's Three Gates can enforce mechanically at the type-check gate, the moment any function signature admits a `float` where `Money` belongs.
 
 #### 3. Data Model
 
 **Value Object: `Money`**
-- `cents`: 64-bit integer, absolute value.
-- `currency`: 3-character uppercase string (ISO 4217), e.g. `"USD"`, `"EUR"`.
+- `cents`: non-negative integer count of the currency's smallest unit; zero is a valid amount.
+- `currency`: `Currency`, a closed enum of the ISO 4217 codes Meridian supports, e.g. `USD`, `EUR`.
 
 **Entity: `LedgerEntry`**
 - `account_id`: UUIDv4.
 - `direction`: enum `[DEBIT, CREDIT]`.
-- `amount`: `Money`.
+- `amount`: `Money`, strictly positive per I-3.
 
 **Aggregate: `Transaction`**
 - `transaction_id`: UUIDv4.
 - `timestamp`: ISO 8601, UTC.
-- `entries`: list of `LedgerEntry`, minimum 2 elements.
+- `entries`: immutable sequence of `LedgerEntry`.
 - `status`: enum `[DRAFT, POSTED, REJECTED]`.
+
+**Derived value: account balance** — the sum of an account's `DEBIT` amounts minus the sum of its `CREDIT` amounts across every `POSTED` transaction, as a signed integer count of cents. A balance is always computed from posted entries and never stored independently of them.
 
 #### 4. Invariants
 
@@ -2329,13 +2424,15 @@ Every transaction must satisfy all three simultaneously before it may transition
 | Fewer than two entries | `InsufficientEntriesError` | Transaction rejected |
 | Source account equals destination account on the same transaction | `CircularEntryError` | Transaction rejected |
 
+The four rows correspond, in order, to I-1, I-2, N-4, and N-5. I-3 has no row because a `LedgerEntry` with a zero amount, like a `Money` with a negative one, **MUST** be impossible to construct; there is no transaction left to reject. Every rejected transaction is retained as a `REJECTED` record, and that record is the audit log entry the second row names.
+
 #### 6. State Rules
 
 ```mermaid
 stateDiagram-v2
     [*] --> DRAFT: Transaction constructed
-    DRAFT --> POSTED: I-1, I-2, I-3 all hold
-    DRAFT --> REJECTED: Any invariant violated
+    DRAFT --> POSTED: I-1, I-2, I-3, N-4, N-5 all hold
+    DRAFT --> REJECTED: Any of them violated
     POSTED --> [*]
     REJECTED --> [*]
 ```
@@ -2344,89 +2441,116 @@ A `Transaction` has exactly one opportunity to post. There is no path from `REJE
 
 #### 7. Test Requirements
 
-The implementing agent **MUST** generate a suite including, at minimum: a property test generating $N$ randomly unbalanced transactions and asserting `UnbalancedTransactionError` on every one; an idempotency test confirming that posting the same transaction object twice does not double-post it; and a global balance property confirming that the net sum across every account in the system after $K$ posted transactions equals the net sum before those $K$ transactions were posted — the ledger-wide expression of I-1.
+The implementing agent **MUST** generate a suite including, at minimum: one contract test per Failure Matrix row; a property test generating unbalanced transactions and asserting `UnbalancedTransactionError` on every one; a property test for I-2; an idempotency test for N-6, confirming that posting the same transaction twice changes neither its status nor any balance; and a global balance property confirming that the sum of every account's balance, as §3 defines it, is zero after any sequence of posted and rejected transactions — the ledger-wide expression of I-1.
 
 #### 8. Open Questions
 
-Whether a `POSTED` transaction may ever be reversed, and if so whether through a compensating transaction or some other mechanism, is not yet decided by this specification and is out of scope for the initial implementation.
+A `POSTED` transaction is corrected by posting a new transaction with the opposite entries, never by editing the original (N-7). Whether this module offers a dedicated reversal operation that links the two records, or leaves callers to construct the opposite transaction themselves, is not yet decided and is out of scope for the initial implementation.
 
 #### 9. Changelog
 
 - **1.0.0** — 2026-09-10: Initial active version.
 
-Read end to end, the document is under two hundred lines including its YAML header, nowhere near Chapter 9's three-hundred-line ceiling, and every section this chapter's team argued about for a day and a half is traceable to a specific clause a reviewer, or an agent, can cite by number.
+Read end to end, the document is under a hundred lines including its YAML header, nowhere near Chapter 9's three-hundred-line ceiling, and every section this chapter's team argued about for a day and a half is traceable to a specific clause a reviewer, or an agent, can cite by number.
 
-Section 5's Failure Matrix deserves a second look now that it sits inside the full document rather than as a chapter-ten excerpt, because its four rows are not four independent facts about the domain — they are four ways I-1 through I-3 can fail to hold, enumerated exhaustively rather than discovered one incident at a time. `UnbalancedTransactionError` is I-1 failing. `CurrencyMismatchError` is I-2 failing. `InsufficientEntriesError` and `CircularEntryError` are both, on inspection, degenerate cases of I-1: a transaction with fewer than two entries cannot balance by definition, and a transaction whose source and destination account are identical balances trivially and pointlessly, moving no real value. Seeing the Failure Matrix as a derivation from the Invariants section rather than a separately brainstormed list is what let the team check its completeness the way Chapter 7 described: walk every way an invariant could fail, and confirm each one has a row, rather than trusting a reviewer's memory to have thought of everything.
+Section 5's Failure Matrix deserves a second look now that it sits inside the full document rather than as an excerpt in Chapter 10, because its four rows are not four independent facts about the domain — each one is a numbered clause failing to hold. `UnbalancedTransactionError` is I-1 failing. `CurrencyMismatchError` is I-2 failing. `InsufficientEntriesError` is N-4 failing, and `CircularEntryError` is N-5 failing. Neither of the last two can be folded into I-1, and the team's first draft made exactly that mistake: a transaction with no entries at all balances, zero against zero, and a transaction that debits and credits the same account for the same amount balances trivially and pointlessly, moving no real value. Both satisfy every invariant and both are still wrong, which is why each needed its own clause before it could have a row. Seeing the Failure Matrix as a derivation from numbered clauses rather than a separately brainstormed list is what let the team check its completeness the way Chapter 7 described: walk every way a clause could fail, and confirm each one either has a row or, like I-3, is impossible to construct, rather than trusting a reviewer's memory to have thought of everything.
 
-The state rule in §6 is deliberately the smallest possible finite state machine — three states, two live transitions, no cycle — and that minimalism was itself a decision the team debated. An earlier draft included a `VOIDED` state reachable from `POSTED`, to support reversing a mistaken entry, and the team removed it during review specifically because nobody could yet state the invariant a reversal would need to preserve — does voiding a transaction net its entries to zero, or does it record a new, opposite transaction and leave the original standing? That unresolved question is exactly what belongs in §8's Open Questions rather than in a state machine built on a guess, and it is the clearest illustration in this whole specification of Chapter 9's argument that an honest gap is worth more than a silently invented answer.
+The state rule in §6 is deliberately the smallest possible finite state machine — three states, two live transitions, no cycle — and that minimalism was itself a decision the team debated. An earlier draft included a `VOIDED` state reachable from `POSTED`, to support reversing a mistaken entry, and the team removed it during review for two reasons. Accounting practice settled the first long ago: a posted entry is never erased, only offset by a new, opposite one, which is what N-7 now states. The second nobody could yet answer — should the ledger itself offer a reversal operation that links the two records, or leave that to its callers? That unresolved question is exactly what belongs in §8's Open Questions rather than in a state machine built on a guess, and it is the clearest illustration in this whole specification of Chapter 9's argument that an honest gap is worth more than a silently invented answer.
 
 ## 15.3 What the agent generates first: the test suite
 
-Per Chapter 10's ordering discipline, the agent's first deliverable from `SPEC-CORE-001` is not the ledger's implementation. It is the derived test suite, and Chapter 10 already showed the four contract tests transcribed from §5's Failure Matrix, one per row, named after the domain exception each row declares. What Chapter 10 left for this chapter to finish is the property suite §7 requires, derived directly from §4's three invariants.
+Per Chapter 10's ordering discipline, the agent's first deliverable from `SPEC-CORE-001` is not the ledger's implementation. It is the derived test suite, and Chapter 10 already showed the four contract tests transcribed from §5's Failure Matrix, one per row, named after the domain exception each row declares. What Chapter 10 left for this chapter to finish is the property suite §7 requires, derived directly from §4's invariants and from N-6. The first listing covers I-1 and I-2.
 
 ```python
-from hypothesis import given, strategies as st
-from meridian.ledger import Money, LedgerEntry, Transaction, Direction, post
+from uuid import uuid4
 
-@given(
-    debit_cents=st.integers(min_value=1, max_value=1_000_000),
-    credit_cents=st.integers(min_value=1, max_value=1_000_000),
+import pytest
+from hypothesis import assume, given, strategies as st
+from meridian.ledger import (
+    Currency, CurrencyMismatchError, Direction, LedgerEntry, Money,
+    Status, Transaction, UnbalancedTransactionError, balance, post,
 )
-def test_i1_unbalanced_transaction_always_rejected(debit_cents, credit_cents, account_pair):
-    if debit_cents == credit_cents:
-        return  # balanced by construction; not the case under test
-    txn = Transaction(entries=[
-        LedgerEntry(account_pair[0], Direction.DEBIT, Money(debit_cents, "USD")),
-        LedgerEntry(account_pair[1], Direction.CREDIT, Money(credit_cents, "USD")),
-    ])
+
+ACCOUNTS = [uuid4() for _ in range(4)]
+cents = st.integers(min_value=1, max_value=1_000_000)
+
+def transfer(debit: int, credit: int, to: Currency = Currency.USD) -> Transaction:
+    return Transaction(entries=(
+        LedgerEntry(ACCOUNTS[0], Direction.DEBIT, Money(debit, Currency.USD)),
+        LedgerEntry(ACCOUNTS[1], Direction.CREDIT, Money(credit, to)),
+    ))
+
+@given(debit=cents, credit=cents)
+def test_i1_unbalanced_transaction_always_rejected(debit: int, credit: int) -> None:
+    assume(debit != credit)
+    txn = transfer(debit, credit)
     with pytest.raises(UnbalancedTransactionError):
         post(txn)
-    assert txn.status == "REJECTED"
+    assert txn.status is Status.REJECTED
 
-@given(cents=st.integers(min_value=1, max_value=1_000_000))
-def test_i2_mixed_currency_always_rejected(cents, account_pair):
-    txn = Transaction(entries=[
-        LedgerEntry(account_pair[0], Direction.DEBIT, Money(cents, "USD")),
-        LedgerEntry(account_pair[1], Direction.CREDIT, Money(cents, "EUR")),
-    ])
+@given(amount=cents)
+def test_i2_mixed_currency_always_rejected(amount: int) -> None:
+    txn = transfer(amount, amount, to=Currency.EUR)
     with pytest.raises(CurrencyMismatchError):
         post(txn)
-
-@given(k=st.integers(min_value=1, max_value=200))
-def test_global_balance_invariant_holds_across_k_postings(k, balanced_transaction_factory):
-    before = sum_all_account_balances()
-    for _ in range(k):
-        post(balanced_transaction_factory())
-    after = sum_all_account_balances()
-    assert after == before
 ```
 
-Three tests, none of them example-based in Chapter 10's diminished sense: the first two search the entire space of debit and credit amounts and currency pairs rather than checking one hand-picked pair, and the third is the ledger-wide expression of I-1 that §7 explicitly requires, generating up to two hundred balanced transactions and confirming the net position across every account in the system never moves — exactly the property a floating-point ledger cannot honestly claim, and exactly the property Meridian's quarterly reconciliation job had been failing to observe for three years without a test that stated it as a formal, checkable claim.
+The second listing, from the same test module, covers the global balance property and N-6.
+
+```python
+@given(st.lists(st.tuples(cents, st.booleans()), max_size=200))
+def test_global_balance_is_zero_after_any_postings(cases: list[tuple[int, bool]]) -> None:
+    txns = [transfer(amount, amount if balanced else amount + 1)
+            for amount, balanced in cases]
+    for txn in txns:
+        try:
+            post(txn)
+        except UnbalancedTransactionError:
+            pass
+    assert sum(balance(account, txns) for account in ACCOUNTS) == 0
+
+def test_n6_posting_twice_changes_nothing() -> None:
+    txn = transfer(500, 500)
+    post(txn)
+    post(txn)
+    assert txn.status is Status.POSTED
+    assert balance(ACCOUNTS[0], [txn]) == 500
+```
+
+Four tests, and the three property tests are not example-based in Chapter 10's diminished sense: the first two search the space of debit and credit amounts rather than checking one hand-picked pair, and the third is the ledger-wide expression of I-1 that §7 explicitly requires. It generates up to two hundred transactions, some balanced and some one cent off, and confirms that the balances §3 defines sum to zero across every account once the rejected ones have been refused. The suite builds its own transactions instead of borrowing a pytest fixture, because Hypothesis runs a test body many times and a function-scoped fixture would be created only once for all of them. A floating-point ledger cannot honestly claim that zero, and Meridian's quarterly reconciliation job had been failing to observe it for three years without a test that stated it as a formal, checkable claim.
 
 ## 15.4 What the agent generates second: the domain types
 
 Only once the suite above exists and passes review does the agent write the types the tests exercise, starting with `Money`, the value object Chapter 14 already introduced for exactly this purpose.
 
 ```python
-from dataclasses import dataclass
-from enum import Enum
-from uuid import UUID, uuid4
+from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from enum import Enum
+from typing import Iterable, NoReturn
+from uuid import UUID, uuid4
 
-@dataclass(frozen=True)
-class Money:
-    cents: int
-    currency: str
-
-    def __post_init__(self) -> None:
-        if self.cents <= 0:
-            raise ValueError("Money must be a positive integer count of cents")
-        if len(self.currency) != 3 or not self.currency.isupper():
-            raise ValueError("currency must be a 3-letter uppercase code")
+class Currency(Enum):
+    USD = "USD"
+    EUR = "EUR"
 
 class Direction(Enum):
     DEBIT = "DEBIT"
     CREDIT = "CREDIT"
+
+class Status(str, Enum):
+    DRAFT = "DRAFT"
+    POSTED = "POSTED"
+    REJECTED = "REJECTED"
+
+@dataclass(frozen=True)
+class Money:
+    cents: int
+    currency: Currency
+
+    def __post_init__(self) -> None:
+        if self.cents < 0:
+            raise ValueError("Money is a non-negative integer count of cents")
 
 @dataclass(frozen=True)
 class LedgerEntry:
@@ -2434,72 +2558,100 @@ class LedgerEntry:
     direction: Direction
     amount: Money
 
-@dataclass
-class Transaction:
-    entries: list[LedgerEntry]
-    transaction_id: UUID = None
-    timestamp: datetime = None
-    status: str = "DRAFT"
-
     def __post_init__(self) -> None:
-        self.transaction_id = self.transaction_id or uuid4()
-        self.timestamp = self.timestamp or datetime.now(timezone.utc)
-
-
-def post(txn: Transaction) -> None:
-    if len(txn.entries) < 2:
-        txn.status = "REJECTED"
-        raise InsufficientEntriesError(txn.transaction_id)
-    currencies = {e.amount.currency for e in txn.entries}
-    if len(currencies) > 1:
-        txn.status = "REJECTED"
-        raise CurrencyMismatchError(txn.transaction_id)
-    debits = sum(e.amount.cents for e in txn.entries if e.direction is Direction.DEBIT)
-    credits = sum(e.amount.cents for e in txn.entries if e.direction is Direction.CREDIT)
-    if debits != credits:
-        txn.status = "REJECTED"
-        raise UnbalancedTransactionError(txn.transaction_id)
-    txn.status = "POSTED"
+        if self.amount.cents == 0:
+            raise ValueError("I-3: an entry amount must be strictly positive")
 ```
 
-Notice how directly each line of `post` traces to a clause. The entry-count check is I-3's companion condition from §5's `InsufficientEntriesError` row. The currency check is I-2. The sum comparison is I-1. There is no line in this function an agent had to invent from a statistical prior, because every decision it makes was already made, in writing, in `SPEC-CORE-001` — which is the entire promise Chapter 4 made about the SDD pipeline, delivered here as forty lines of Python instead of an argument.
+The aggregate and the posting operation follow in the same module, with one exception class per Failure Matrix row.
 
-`Money`'s constructor enforcing `cents > 0` is worth flagging against §4's I-3, because it means the non-zero and non-negative amount invariant is not merely tested by the property suite in 15.3 — it is unconstructible to violate in the first place, exactly the strengthening Chapter 3 and Chapter 14 both argued a value object buys over a validation branch. A property test still exists for it, per §7's requirement, but that test is now checking a belt the domain layer's own construction already wears a matching pair of suspenders for.
+```python
+@dataclass
+class Transaction:
+    entries: tuple[LedgerEntry, ...]
+    transaction_id: UUID = field(default_factory=uuid4)
+    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    status: Status = Status.DRAFT
+
+class LedgerError(Exception): ...
+class InsufficientEntriesError(LedgerError): ...
+class CurrencyMismatchError(LedgerError): ...
+class CircularEntryError(LedgerError): ...
+class UnbalancedTransactionError(LedgerError): ...
+
+def _reject(txn: Transaction, error: type[LedgerError]) -> NoReturn:
+    txn.status = Status.REJECTED
+    raise error(txn.transaction_id)
+
+def post(txn: Transaction) -> None:
+    if txn.status is not Status.DRAFT:
+        return  # N-6
+    if len(txn.entries) < 2:
+        _reject(txn, InsufficientEntriesError)  # N-4
+    if len({e.amount.currency for e in txn.entries}) > 1:
+        _reject(txn, CurrencyMismatchError)  # I-2
+    debits = [e for e in txn.entries if e.direction is Direction.DEBIT]
+    credits = [e for e in txn.entries if e.direction is Direction.CREDIT]
+    if {e.account_id for e in debits} & {e.account_id for e in credits}:
+        _reject(txn, CircularEntryError)  # N-5
+    if sum(e.amount.cents for e in debits) != sum(e.amount.cents for e in credits):
+        _reject(txn, UnbalancedTransactionError)  # I-1
+    txn.status = Status.POSTED
+```
+
+The balance §3 defines is a pure function over transactions, counting only the posted ones. The `balances` and `audit_log` fixtures Chapter 10's contract tests use are thin views in the suite's `conftest.py` over this function and over the retained `REJECTED` records.
+
+```python
+def balance(account_id: UUID, transactions: Iterable[Transaction]) -> int:
+    total = 0
+    for txn in transactions:
+        if txn.status is not Status.POSTED:
+            continue
+        for e in txn.entries:
+            if e.account_id == account_id:
+                signed = e.amount.cents if e.direction is Direction.DEBIT else -e.amount.cents
+                total += signed
+    return total
+```
+
+Notice how directly each line of `post` traces to a clause. The status guard is N-6. The entry-count check is N-4, behind §5's `InsufficientEntriesError` row. The currency check is I-2. The shared-account check is N-5. The sum comparison is I-1. There is no line in this function an agent had to invent from a statistical prior, because every decision it makes was already made, in writing, in `SPEC-CORE-001` — which is the entire promise Chapter 4 made about the SDD pipeline, delivered here as three short listings instead of an argument. N-7 is carried by the types rather than by a branch: `entries` is a tuple of frozen entries, so nothing can add, remove, or alter an entry in place, and `status` is the only field `post` ever writes.
+
+The two constructors are worth flagging against §4's I-3. `Money` refuses a negative count of cents and accepts zero, because zero is a perfectly good balance. `LedgerEntry` refuses a zero amount, because an entry that moves nothing is not an entry. Between them, I-3 is not merely tested — it is unconstructible to violate in the first place, exactly the strengthening Chapter 3 and Chapter 14 both argued a value object buys over a validation branch, and it is why §5 needs no fifth row.
 
 ## 15.5 A walkthrough of one failure
 
-Trace what happens when `post` receives a transaction with a debit of four hundred cents and a credit of three hundred and ninety-nine — the off-by-one class of bug that a floating-point ledger would have silently absorbed into its next quarter's reconciliation discrepancy.
+Trace what happens when `post` receives a transaction with a debit of four hundred cents and a credit of three hundred and ninety-nine — the one-cent class of discrepancy Meridian's old balance table silently absorbed into its next quarter's reconciliation report.
 
-`post` first checks the entry count: two entries, passes. It checks currency uniformity: both `USD`, passes. It sums debits: four hundred. It sums credits: three hundred and ninety-nine. The two integers are compared with ordinary integer equality — no epsilon, no tolerance, no "close enough," because I-1 stated an exact equality and `Money`'s integer representation makes exact equality a meaningful thing to check in the first place. The sums differ, `txn.status` is set to `REJECTED`, and `UnbalancedTransactionError` is raised, carrying the transaction's identifier.
+`post` first confirms the transaction is still a `DRAFT`. It checks the entry count: two entries, passes. It checks currency uniformity: both `USD`, passes. It checks that no account sits on both sides: two different accounts, passes. It sums debits: four hundred. It sums credits: three hundred and ninety-nine. The two integers are compared with ordinary integer equality — no epsilon, no tolerance, no "close enough," because I-1 stated an exact equality and `Money`'s integer representation makes exact equality a meaningful thing to check in the first place. The sums differ, `txn.status` is set to `REJECTED`, and `UnbalancedTransactionError` is raised, carrying the transaction's identifier.
 
-Nothing about the account balances changed, which is §5's stated system action for this row and which `post`'s structure guarantees by never touching a balance until every check above it has passed. The audit trail records a `REJECTED` transaction with its own permanent identifier, per §6's state rule that a rejection is never silently retried in place. And `test_unbalanced_transaction_error`, the contract test Chapter 10 already wrote for this exact row, is the test that catches this exact scenario the moment a future change to `post` — a hasty refactor, an agent's misreading of an unrelated adjacent clause — reintroduces the possibility of comparing two sums with anything looser than exact integer equality.
+Nothing about the account balances changed, which is §5's stated system action for this row and which the design guarantees structurally: a balance is computed from `POSTED` transactions only, and this one never became one. The audit trail records a `REJECTED` transaction with its own permanent identifier, per §6's state rule that a rejection is never silently retried in place. And `test_unbalanced_transaction_error`, the contract test Chapter 10 already wrote for this exact row, is the test that catches this exact scenario the moment a future change to `post` — a hasty refactor, an agent's misreading of an unrelated adjacent clause — reintroduces the possibility of comparing two sums with anything looser than exact integer equality.
 
-Compare this to what Meridian's original float-based system would have done with the identical inputs. A four-hundred-cent debit and a three-hundred-ninety-nine-cent credit, represented as `4.00` and `3.99`, do not trigger any exception at all in a system with no exact-equality check, because nothing in that system was ever asking the question `post` asks here. The discrepancy simply enters the balance table, one cent lighter than it should be, and waits quietly for the next quarterly reconciliation job to notice — which is not a defect in the reconciliation job. It is the predictable consequence of a system that had no mechanism for rejecting an unbalanced transaction at the only moment rejecting it was actually cheap: before it was ever accepted.
+Compare this to what Meridian's original float-based system would have done with the identical inputs. A four-hundred-cent debit and a three-hundred-ninety-nine-cent credit, represented as `4.00` and `3.99`, do not trigger any exception at all in a system with no exact-equality check, because nothing in that system was ever asking the question `post` asks here. It could not have asked it honestly either: sums of floats that ought to be equal routinely differ in their last bit, so any balance check would have needed a tolerance, and a tolerance is exactly where a real one-cent error hides. The discrepancy simply enters the balance table, one cent lighter than it should be, and waits quietly for the next quarterly reconciliation job to notice — which is not a defect in the reconciliation job. It is the predictable consequence of a system that had no mechanism for rejecting an unbalanced transaction at the only moment rejecting it was actually cheap: before it was ever accepted.
 
 ## 15.6 Lessons
 
-`SPEC-CORE-001` is a small document — under two hundred lines — governing a problem domain accountants have understood for centuries, and both facts are the point rather than a coincidence. A double-entry ledger's correctness rests on exactly three invariants, and Chapter 3 promised, three chapters before this one existed as more than a forward reference, that this chapter would show a specification whose entire weight sits on that small a foundation. It does: I-1, I-2, and I-3 are the whole of what makes this ledger a ledger, and once they are stated precisely, quantified as universal claims rather than as three examples, and made testable by Hypothesis's search rather than by three hand-picked numbers, the implementation that satisfies them is almost mechanical to produce, as 15.4's forty lines demonstrated.
+`SPEC-CORE-001` is a small document — under a hundred lines — governing a problem domain accountants have understood for centuries, and both facts are the point rather than a coincidence. A double-entry ledger's correctness rests on exactly three invariants, and Chapter 3 promised, long before this chapter existed as more than a forward reference, that this chapter would show a specification whose entire weight sits on that small a foundation. It does: I-1, I-2, and I-3 are the whole of what makes this ledger a ledger, with N-4 through N-7 only fencing off the degenerate and the dishonest cases around them, and once they are stated precisely, quantified as universal claims rather than as three examples, and made testable by Hypothesis's search rather than by three hand-picked numbers, the implementation that satisfies them is almost mechanical to produce, as 15.4's three short listings demonstrated.
 
 The deeper lesson is what the float-based system was actually missing, and it was never cleverness. Nobody on Meridian's original team was careless, and the rounding bug that cost three years of manual quarterly adjustments was not a bug anyone could have caught by reading the code more carefully, because the code was, in its own terms, doing exactly what floating-point arithmetic does. The missing artifact was a specification precise enough to make the representation choice a decision instead of a default — N-2's explicit prohibition on `float` is one sentence, and one sentence, enforced by a type checker at Chapter 10's second gate, is what a three-year pattern of manual adjustments was actually waiting for.
 
-There is a final lesson worth stating plainly, because it is easy to read a case study this clean and conclude that double-entry bookkeeping was simply an easy domain to specify. It was not easy; it was old. Three invariants that feel obvious once written down took centuries of accounting practice to settle on, and the appearance of simplicity in `SPEC-CORE-001` is centuries of prior art compressed into two hundred lines, not evidence that specification work is generally this fast. A domain without that history — a novel fraud-scoring rule, a first-of-its-kind loyalty program — does not get to borrow three pre-validated invariants from a discipline older than double-entry bookkeeping, and the team that specifies one should expect the 15.1-style argument over scope and representation to take longer, not shorter, than it took here. What transfers from this chapter is not the specific invariants. It is the method: state the smallest set of properties that must always hold, quantify them, make violating them a type error wherever construction allows it, and let the property suite catch what construction alone cannot.
+There is a final lesson worth stating plainly, because it is easy to read a case study this clean and conclude that double-entry bookkeeping was simply an easy domain to specify. It was not easy; it was old. Three invariants that feel obvious once written down took centuries of accounting practice to settle on, and the appearance of simplicity in `SPEC-CORE-001` is centuries of prior art compressed into a hundred lines, not evidence that specification work is generally this fast. A domain without that history — a novel fraud-scoring rule, a first-of-its-kind loyalty program — does not get to borrow three pre-validated invariants from a discipline as old as double-entry bookkeeping, and the team that specifies one should expect the 15.1-style argument over scope and representation to take longer, not shorter, than it took here. What transfers from this chapter is not the specific invariants. It is the method: state the smallest set of properties that must always hold, quantify them, make violating them a type error wherever construction allows it, and let the property suite catch what construction alone cannot.
 
 ## Key Takeaways
 
 - A double-entry ledger's correctness rests on three invariants — balanced debits and credits, currency uniformity, and non-zero amounts — and `SPEC-CORE-001` states all three as quantified clauses rather than as examples, which is what makes them testable by search rather than by sample.
 - Representation is a specification decision, not an implementation detail: N-2's prohibition on floating-point types is one sentence that closes an entire class of drift a three-year pattern of manual reconciliation adjustments never addressed.
-- The agent's first deliverable is the property suite derived from §4 and §7, not the implementation; the suite in 15.3 searches the space of unbalanced transactions and currency mismatches rather than checking one hand-picked case each.
-- `Money`'s constructor enforcing a positive integer count of cents makes I-3 unconstructible to violate, which is Chapter 14's Replace Primitive with Value Object refactoring delivering a stronger guarantee than the property test alone would provide.
-- Every line of the `post` function traces to a specific clause — entry count to §5's `InsufficientEntriesError` row, currency check to I-2, sum comparison to I-1 — leaving nothing for an agent to have invented from a statistical prior.
+- The agent's first deliverable is the property suite derived from §4 and §7, not the implementation; the suite in 15.3 searches the space of unbalanced transactions and currency mismatches rather than checking one hand-picked case each, and asserts that every account's balance sums to zero.
+- `Money`'s constructor refusing a negative count and `LedgerEntry`'s constructor refusing a zero amount make I-3 unconstructible to violate, which is Chapter 14's Replace Primitive with Value Object refactoring delivering a stronger guarantee than the property test alone would provide.
+- Every line of the `post` function traces to a specific clause — status guard to N-6, entry count to N-4, currency check to I-2, shared-account check to N-5, sum comparison to I-1 — leaving nothing for an agent to have invented from a statistical prior.
 - A rejected transaction is never mutated back to draft; §6's state rule keeps every failed posting attempt a permanent, honest record rather than a silently retried mutation.
-- A specification under two hundred lines, written once and enforced by Chapter 10's Three Gates on every subsequent change, replaced three years of a manual adjustment ritual that never addressed its own root cause.
+- A specification under a hundred lines, written once and enforced by Chapter 10's Three Gates on every subsequent change, replaced three years of a manual adjustment ritual that never addressed its own root cause.
 
 
 # Chapter 16: Case Study: Reverse-Specifying a Legacy System
 
 Imagine a nine-hundred-line Python function in Meridian's Logistics domain called `calculate_shipping_rate`, written across six years by engineers who have since moved to other teams, other companies, and in one case retirement. It has eleven parameters, four of which are optional dictionaries whose keys are checked with `.get()` calls scattered throughout the body rather than declared anywhere. It contains a branch reading `if customer_type == "legacy_partner_7":` that applies a flat rate nobody can explain, followed by a comment reading only `# do not remove, breaks Q3 numbers` with no date, no ticket reference, and no indication of whether the customer this branch serves still exists. It writes to a module-level cache dictionary partway through its execution, as a side effect nobody documented, which a different, unrelated function elsewhere in the codebase silently depends on being populated by the time it runs.
 
-Three separate engineers, on three separate occasions, have proposed rewriting it in the last two years. All three proposals died in review, for the same reason each time: a clean rewrite based on reading the function and inferring its intent reliably passes the obvious test cases and reliably breaks something nobody thought to check, because the function's actual behavior and its apparent intent diverged years ago and nobody has been maintaining a record of where. The last attempt shipped a version that was, by every code-quality measure, better than the original, and it silently changed the international shipping rate for a small class of orders that only affected one regional partner's monthly invoice, which nobody in engineering noticed until the partner's finance team called.
+Three separate engineers, on three separate occasions, have attempted to rewrite it in the last two years. The first two attempts died in review and the third was rolled back, for the same reason each time: a clean rewrite based on reading the function and inferring its intent reliably passes the obvious test cases and reliably breaks something nobody thought to check, because the function's actual behavior and its apparent intent diverged years ago and nobody has been maintaining a record of where. The last attempt shipped a version that was, by every code-quality measure, better than the original, and it silently changed the international shipping rate for a small class of orders that only affected one regional partner's monthly invoice, which nobody in engineering noticed until the partner's finance team called.
 
 Meridian's Logistics team is not short on engineering talent, and the function is not resistant to rewriting because it is complicated in any sense a reasonably skilled engineer cannot handle on a good day with enough coffee close at hand. It is resistant because a rewrite assumes the rewriter already knows what the function is supposed to do, and nine hundred lines of six years of undocumented accretion is not a specification anyone can hold in their head at once, no matter how many times or how carefully they read it.
 
@@ -2539,15 +2691,15 @@ There is a second failure mode worth naming alongside survivorship bias, because
    +------------------------+
 ```
 
-**Phase 1** is deliberately not human-led. An agent reads the legacy function exhaustively — every branch, every parameter, every side effect — and produces a raw, unaudited draft specification describing what the code does, not what it should do. This phase's entire value is that an agent will faithfully document the `legacy_partner_7` branch and the undocumented cache write precisely because it has no instinct to skip past them as unimportant the way a human skimming for intent does.
+**Phase 1** is deliberately not human-led. An agent reads the legacy function exhaustively — every branch, every parameter, every side effect — and produces a raw, unaudited draft specification describing what the code does, not what it should do. This phase's value is that an agent has no instinct to skip past the `legacy_partner_7` branch or the undocumented cache write as unimportant, the way a human skimming for intent does. It can still miss or misread a branch in nine hundred lines, which is why its draft is treated as a hypothesis and checked against the running code in Phase 3 rather than trusted on sight.
 
-**Phase 2** is where a human takes over, and it is the phase 16.1's blind rewrites skipped entirely. An engineer reads the raw reverse spec, not the original code, and for each clause decides: is this a real business rule that must survive, an accident of implementation nobody intended, or a genuine unknown requiring a conversation with someone who might remember? The output is an audited, Clean-Spec-formatted document — 16.4 shows one in full.
+**Phase 2** is where a human takes over, and it is the phase 16.1's blind rewrites skipped entirely. An engineer reads the raw reverse spec, not the original code, and for each clause decides: is this a real business rule that must survive, an accident of implementation nobody intended, or a genuine unknown requiring a conversation with someone who might remember? The output is an audited, Clean-Spec-formatted document — 16.4 shows the core of one.
 
-**Phase 3** derives a characterization test suite from the audited specification, using Chapter 10's transcription rules exactly as any other specification would. The difference in this phase alone is what the suite is for: not to confirm new behavior is correct, but to pin the exact behavior the audit just decided must survive, so that Phase 4 has something to prove itself against beyond a human's memory of having read the audit once.
+**Phase 3** builds a characterization test suite, and a characterization test is recorded from the running system, not from anyone's reading of it. The audited specification says which inputs matter — one case per decision-table row, plus the boundaries — and the legacy function, executed on those inputs, supplies the expected outputs. Every recorded test must pass against the legacy code before it is trusted, with the audit's deliberate changes as the only listed exceptions, and a branch-coverage report on the legacy function shows any branch the reverse spec never reached. A differential property test then runs old and new side by side on generated inputs. The suite's purpose is not to confirm new behavior is correct, but to pin the exact behavior the audit decided must survive, so that Phase 4 has something to prove itself against beyond a human's memory of having read the audit once.
 
 **Phase 4** is the only phase that writes new code, and by the time it runs, the constrained loop from Chapter 11 has everything it needs: a specification, a derived test suite, and Chapter 10's Three Gates to check the result against. The rewrite that failed three times at Meridian was always, structurally, an attempt to run Phase 4 with Phases 1 through 3 skipped.
 
-Each phase also has a distinct owner, and the ownership is as important as the sequence. Phase 1 is an agent's job because faithfulness, not judgment, is the requirement, and judgment is exactly what a human reader cannot help injecting the moment they start reading legacy code with an eye toward improving it. Phase 2 is a human's job because it requires organizational authority no agent has — deciding that a partner account is truly closed, or that an EU surcharge is still current policy, means querying a database a human has access to and, in Meridian's case, having a conversation with someone who remembers 2019. Phases 3 and 4 return to an agent, because both are mechanical once Phase 2's decisions exist in writing: deriving tests from a decision table and synthesizing code from a specification are exactly the tasks Chapters 10 and 11 already built a discipline around.
+Each phase also has a distinct owner, and the ownership is as important as the sequence. Phase 1 is an agent's job because faithfulness, not judgment, is the requirement, and judgment is exactly what a human reader cannot help injecting the moment they start reading legacy code with an eye toward improving it. Phase 2 is a human's job because it requires organizational authority no agent has — deciding that a partner account is truly closed, or that an EU surcharge is still current policy, means querying a database a human has access to and, in Meridian's case, having a conversation with someone who remembers why a rule was added. Phases 3 and 4 return to an agent, because both are mechanical once Phase 2's decisions exist in writing: recording tests against a decision table and synthesizing code from a specification are exactly the tasks Chapters 10 and 11 already built a discipline around.
 
 ## 16.3 Rules for the reverse spec
 
@@ -2587,15 +2739,22 @@ def calc_rate(weight, dest, cust_type, opts=None):
 
 **Phase 1's raw reverse spec**, produced by an agent reading only this fragment, states what it finds without judgment:
 
-> The function computes a base rate as `weight * 0.42`. If `dest` starts with `"EU"`, the rate is multiplied by `1.15` [UNCERTAIN: no comment states why 1.15; possibly an EU customs surcharge]. If `cust_type` equals the literal string `"legacy_partner_7"`, the rate is overridden entirely to a flat `12.50`, discarding weight and destination [UNCERTAIN: origin and continued relevance unknown]. If `opts` contains a truthy `"express"` key, `8.0` is added. The function writes its result into a module-level dictionary `_rate_cache`, keyed by destination, with a comment indicating `invoice_reconciler.py` depends on this write [SIDE EFFECT: undeclared cross-module dependency].
+> The function computes a base rate as `weight * 0.42`. If `dest` starts with `"EU"`, the rate is multiplied by `1.15` [UNCERTAIN: no comment states why 1.15; possibly an EU customs surcharge]. If `cust_type` equals the literal string `"legacy_partner_7"`, the rate is overridden entirely to a flat `12.50`, discarding weight and destination [UNCERTAIN: origin and continued relevance unknown]. If `opts` contains a truthy `"express"` key, `8.0` is added, including on top of the flat partner rate. The function writes the rate, before rounding, into a module-level dictionary `_rate_cache`, keyed by destination only, so a later call for the same destination overwrites an earlier one; a comment indicates `invoice_reconciler.py` depends on this write [SIDE EFFECT: undeclared cross-module dependency]. The function returns the rate rounded to two decimal places with `round`, applied to a binary floating-point value [UNCERTAIN: currency and rounding rule are not stated anywhere].
 
-**Phase 2's audit** resolves each uncertainty. The team confirms with a remaining member of the original team that the `1.15` EU multiplier is a genuine, still-current customs surcharge rule — it survives. Nobody can find a customer named `legacy_partner_7` in Meridian's current partner directory, and a query against the partner database confirms the account was closed four years ago — the audit marks this branch for removal, a decision 16.6 returns to. The cache write is confirmed as a real, if poorly named, dependency `invoice_reconciler.py` still relies on — it survives, formalized as a named port.
+**Phase 2's audit** resolves each uncertainty. The team confirms with a remaining member of the original team that the `1.15` EU multiplier is a genuine, still-current customs surcharge rule — it survives. Nobody can find a customer named `legacy_partner_7` in Meridian's current partner directory, and a query against the partner database confirms the account was closed four years ago — the audit marks this branch for removal, a decision 16.6 returns to. The cache write is confirmed as a real, if poorly named, dependency `invoice_reconciler.py` still relies on — it survives, formalized as a named port that receives the same unrounded value it always has. Whether one cache entry per destination is what the reconciler actually needs is a question nobody can answer yet, so it goes to Open Questions with the legacy behavior preserved. The rounding survives as a rule, with one deliberate change: the new code computes in exact decimal arithmetic rather than binary floating point, as Chapter 15's ledger taught this company to, so the two can differ by one cent only when a rate lands exactly on a half cent.
 
-The audited result is `SPEC-RATE-009`:
+The audited result is `SPEC-RATE-009`; the two sections that carry this example are shown here.
 
 ### SPEC-RATE-009: Shipping Rate Calculator
 
+#### 2. Normative Constraints
+
+- N-1: On every successful calculation, the rate before rounding **MUST** be published via `RateCachePort.store(destination, rate)` for downstream reconciliation consumers.
+- N-2: The returned rate **MUST** be computed in exact decimal arithmetic and rounded to two decimal places, half to even.
+
 #### 6. State Rules: Rate Decision Table
+
+Each outcome is the rate before N-2's rounding is applied.
 
 | Rule | Destination is EU | Express Requested | Outcome |
 | :--- | :---: | :---: | :--- |
@@ -2604,15 +2763,13 @@ The audited result is `SPEC-RATE-009`:
 | R3 | No | Yes | `rate = weight_kg × 0.42 + 8.00` |
 | R4 | Yes | Yes | `rate = weight_kg × 0.42 × 1.15 + 8.00` |
 
-N-1: On every successful calculation, the result **MUST** be published via `RateCachePort.store(destination, rate)` for downstream reconciliation consumers.
-
-**Phase 3's characterization tests** transcribe the table directly, one test per row, exactly as Chapter 10 already established for any decision table — with an additional test confirming `RateCachePort.store` is called, because N-1 makes the previously undocumented side effect a normative requirement the new implementation must keep honoring.
+**Phase 3's characterization tests** take one input per table row, run `calc_rate` on it, and record what comes back — rate and cache entry both — as the expected result, alongside the row-by-row tests Chapter 10 derives from any decision table. All of them pass against the legacy fragment before any new code exists, which is the evidence that the audited table describes the code rather than the agent's reading of it. The differential property test then generates weights, destinations, and options and asserts the old and new functions agree, with exactly two permitted differences, both named in the audit: a `legacy_partner_7` caller, and a rate that lands exactly on a half cent. An additional test confirms `RateCachePort.store` is called, because N-1 makes the previously undocumented side effect a normative requirement the new implementation must keep honoring.
 
 ## 16.5 Re-synthesis and the safety net
 
 Phase 4 hands `SPEC-RATE-009` and its characterization suite to the constrained loop from Chapter 11. The agent writes a fresh implementation — typed, with `RateCachePort` as an explicit dependency rather than a module-level global, with `weight_kg` as a value object rather than a bare float — and Chapter 10's Three Gates check it against the characterization suite exactly as they would check any other module.
 
-The safety net's value is specific and worth stating precisely: it proves the new implementation reproduces every behavior the audit decided must survive, and it says nothing about behavior the audit decided to change on purpose. This distinction is what separates re-synthesis from the blind rewrites that failed three times before. A blind rewrite has no way to distinguish "this differs from the original because I deliberately fixed it" from "this differs from the original because I missed something," because it never produced a document stating which behaviors were decisions. Re-synthesis against a characterization suite makes every difference from the original traceable to one of exactly two causes: a row the audit explicitly changed, findable in `SPEC-RATE-009`'s own text, or a genuine regression the test suite catches before it ships.
+The safety net's value is specific and worth stating precisely: it shows, on every recorded case and every generated one, that the new implementation reproduces the behavior the audit decided must survive, and it says nothing about behavior the audit decided to change on purpose. This distinction is what separates re-synthesis from the blind rewrites that failed three times before. A blind rewrite has no way to distinguish "this differs from the original because I deliberately fixed it" from "this differs from the original because I missed something," because it never produced a document stating which behaviors were decisions. Re-synthesis against a characterization suite makes every difference from the original traceable to one of exactly two causes: a behavior the audit explicitly changed, findable in `SPEC-RATE-009`'s own text, or a genuine regression the test suite catches before it ships.
 
 Running Phase 4 through Chapter 11's constrained loop rather than an open conversation matters more here than almost anywhere else in this book, because a legacy re-synthesis task is exactly the kind of work an open chat session tends to wander during. An agent with an unstructured mandate to "clean up and modernize this shipping calculation" has every incentive to also rename variables in `invoice_reconciler.py`, reformat unrelated modules it happens to open while tracing the cache dependency, and generally treat the task as license to improve everything it touches along the way. The constrained loop's Init step, scoped to exactly `SPEC-RATE-009` and its characterization suite, forecloses all of that by construction — the same discipline that kept Chapter 11's fraud-suspension diff to one file keeps a legacy re-synthesis from turning into an unreviewable sprawl across a codebase nobody asked to have touched.
 
@@ -2620,9 +2777,9 @@ The new implementation this phase produces looks unremarkable next to the origin
 
 ## 16.6 What to do with behavior nobody wants to keep
 
-The `legacy_partner_7` branch is the case this whole procedure was built to handle correctly, and the handling is not silence. Removing behavior from a legacy system is a specification change exactly as much as adding behavior is, and it goes through Chapter 12's ordinary review flow rather than simply vanishing between the raw reverse spec and the audited document: a changelog entry stating that the flat-rate branch for a since-closed partner account was removed, dated, attributed, and versioned as the MAJOR change it actually is, because any caller still passing `cust_type="legacy_partner_7"` — however unlikely — will now receive a different rate than before.
+The `legacy_partner_7` branch is the case this whole procedure was built to handle correctly, and the handling is not silence. Removing behavior from a legacy system is a specification change exactly as much as adding behavior is, and it goes through Chapter 12's ordinary review flow rather than simply vanishing between the raw reverse spec and the audited document: a changelog entry in the first active version stating that the flat-rate branch for a since-closed partner account was removed, dated, attributed, and announced to callers as the breaking change it actually is, because any caller still passing `cust_type="legacy_partner_7"` — however unlikely — will now receive a different rate than before.
 
-That entry is worth more than it looks like it should cost. A silent deletion during a rewrite is indistinguishable, to anyone reading the diff six months later, from an accidental regression; a changelog entry that says "removed because the partner account closed in 2022, confirmed via partner database query" is a decision a future engineer can trust, argue with, or reverse, on its own stated terms, without having to reconstruct the reasoning from nothing the way Meridian's team had to reconstruct `calculate_shipping_rate`'s intent in the first place. Reverse-specifying a legacy system does not just produce a cleaner implementation. It produces the document that should have existed the whole time, which is the only artifact that stops the next six years from accumulating the identical kind of debt this chapter spent four phases paying down.
+That entry is worth more than it looks like it should cost. A silent deletion during a rewrite is indistinguishable, to anyone reading the diff six months later, from an accidental regression; a changelog entry that says "removed because the partner account closed four years before this version, confirmed via partner database query" is a decision a future engineer can trust, argue with, or reverse, on its own stated terms, without having to reconstruct the reasoning from nothing the way Meridian's team had to reconstruct `calculate_shipping_rate`'s intent in the first place. Reverse-specifying a legacy system does not just produce a cleaner implementation. It produces the document that should have existed the whole time, which is the only artifact that stops the next six years from accumulating the identical kind of debt this chapter spent four phases paying down.
 
 Not every audited decision to drop behavior is as clean as a closed partner account. Sometimes the honest conclusion is that nobody can determine, even after querying every database Meridian still has access to, whether a branch is safe to remove — and the correct move there is not to guess in either direction. It belongs in `SPEC-RATE-009`'s Open Questions section, flagged, with the original branch preserved in the new implementation exactly as Phase 1 found it, until someone with the authority to make the call actually makes it. A reverse-specification project that forces every uncertainty to a premature yes-or-no answer has only replaced one kind of undocumented guess with another, dressed up in the format of a clean specification.
 
@@ -2632,20 +2789,20 @@ Not every audited decision to drop behavior is as clean as a closed partner acco
 - The four-phase procedure — Reverse Spec, Human Audit, Test Synthesis, Re-Synthesis — separates faithful description from human judgment from safety-net construction from new code, where a blind rewrite collapses all four into one unreliable step.
 - An agent, not a human, should draft the raw reverse spec, because it has no instinct to skim past an undocumented branch as unimportant, and it should flag every uncertainty explicitly rather than resolve it by guessing.
 - Reverse-spec rules target three specific blind spots: hidden side effects become named ports, big-ball-of-mud variables become typed value objects, and nested conditionals become explicit decision tables.
-- A characterization test suite proves the new implementation reproduces exactly the behavior the audit decided must survive, and nothing more — which is what lets every difference from the original trace to a documented decision instead of an unexplained regression.
+- A characterization test suite, recorded from the legacy code and backed by a differential test of old against new, shows the new implementation reproduces the behavior the audit decided must survive, and nothing more — which is what lets every difference from the original trace to a documented decision instead of an unexplained regression.
 - Removing behavior nobody wants to keep is still a specification change: it goes through the same versioned review flow as any other change, with the reasoning recorded rather than deleted along with the code.
 - The lasting output of reverse-specifying a legacy system is not only cleaner code; it is the specification that should have existed from the beginning, which is what stops the next several years from accumulating the same undocumented debt.
 
 
 # Chapter 17: Case Study: One Feature, End to End
 
-Suppose a product manager at Meridian writes a ticket for the Inventory team: "Reserve stock when a customer adds an item to their cart, so two people can't buy the last unit at once. Release the reservation after fifteen minutes if the customer doesn't check out." Nine words shorter than the notification sentence Chapter 5 spent a chapter taking apart, and carrying exactly the same shape of hidden decisions — a channel word standing in for a channel, this time a duration standing in for a precise timer, and an entire lifecycle implied by two sentences that never once says the word "state."
+Suppose a product manager at Meridian writes a ticket for the Inventory team: "Reserve stock when a customer adds an item to their cart, so two people can't buy the last unit at once. Release the reservation after fifteen minutes if the customer doesn't check out." Two sentences, a little over twice the length of the fifteen-word notification sentence Chapter 5 spent a chapter taking apart, and carrying exactly the same shape of hidden decisions — where Chapter 5 had a channel word standing in for a channel, this time a duration stands in for a precise timer, and an entire lifecycle is implied by two sentences that never once say the word "state."
 
 Every chapter in this book has worked one slice of the discipline that turns a ticket like this into software a team can trust: contracts from Chapter 3, the composite grammar from Chapter 6, decision tables from Chapter 7, the constrained agent loop from Chapter 11, drift-proof version control from Chapter 12, the smell catalog from Chapter 13 and its refactorings from Chapter 14. This chapter runs all of it, in order, against one feature, from the ticket above to a shipped, tested, versioned specification — including the moment, partway through, where the specification turns out to have a gap nobody caught in review, and what happens next is the entire argument of this book compressed into one incident.
 
 ## 17.1 From ticket to draft spec
 
-The engineer who picks up the ticket spends twenty minutes turning it into a first draft, because twenty minutes of drafting is what Chapter 4 argued a specification costs relative to the alternative. The result, `SPEC-INV-021` version `0.1.0`, status `draft`, is short enough to reproduce here in full.
+The engineer who picks up the ticket spends twenty minutes turning it into a first draft, which is enough for an honest first attempt and nowhere near the day and a half Chapter 4's Billing team spent on a finished document. The result, `SPEC-INV-021` version `0.1.0`, status `draft`, is short enough to reproduce here in full.
 
 ```yaml
 ---
@@ -2676,7 +2833,7 @@ A colleague reviewing the draft the next morning, carrying Chapter 13's vocabula
 
 **Prose State Machine.** The paragraph describes at least three states — reserved, consumed, and whatever "released" means — and at least three transitions, entirely in prose, with the exact failure mode Chapter 13 already warned about: a fourth state is implied by "released" without ever being named, and nothing distinguishes a reservation a customer abandoned from one that simply timed out. The cure is Replace Prose with State Table.
 
-**Primitive Obsession.** `expires_in: int` accepts any integer with no stated unit — fifteen what? The paragraph says minutes, the field says nothing, and Chapter 5's quantifier and lexical ambiguity are both present in three characters of a field name. `quantity: int` accepts zero and negative values with equal enthusiasm. The cure is Replace Primitive with Value Object.
+**Primitive Obsession.** `expires_in: int` accepts any integer with no stated unit — fifteen what? The paragraph says minutes, the field says nothing, and Chapter 5's quantifier and lexical ambiguity are both present in one ten-character field name. `quantity: int` accepts zero and negative values with equal enthusiasm. The cure is Replace Primitive with Value Object.
 
 **Happy Path Only.** The draft says what happens when a reservation succeeds and what happens when it is consumed by checkout. It says nothing about what happens when the requested quantity exceeds what is in stock, when `item_id` does not exist, or when two carts race for the same last unit at nearly the same instant. The cure is Introduce Failure Matrix.
 
@@ -2693,17 +2850,18 @@ This module governs the reservation of inventory stock for the duration of a sho
 #### 2. Normative Constraints
 
 - N-1: Adding an item to a cart **MUST** create a reservation only if sufficient stock is available; otherwise the operation **MUST** fail with `INSUFFICIENT_STOCK`.
-- N-2: A reservation **MUST** expire exactly 900 seconds after creation unless consumed or released before that deadline.
+- N-2: A reservation **MUST** expire once 900 seconds have elapsed since creation, unless it is consumed or released before that deadline.
 
 #### 3. Data Model
 
 **Value Object: `Quantity`** — a positive integer, `> 0`.
 **Value Object: `ReservationDuration`** — an integer count of seconds, fixed at `900` for this specification's initial version.
 **Entity: `Reservation`** — `reservation_id: UUID`, `item_id: ItemId`, `quantity: Quantity`, `created_at: datetime (UTC)`, `status: enum [RESERVED, CONSUMED, RELEASED, EXPIRED]`.
+**Derived value: available stock** — an item's on-hand stock minus the sum of `quantity` across its `RESERVED` reservations.
 
 #### 4. Invariants
 
-- I-1: For every item, the sum of `quantity` across all `RESERVED` reservations **MUST NOT** exceed that item's available stock.
+- I-1: For every item, the sum of `quantity` across all `RESERVED` reservations **MUST NOT** exceed that item's on-hand stock.
 
 #### 5. Failure Matrix
 
@@ -2719,11 +2877,11 @@ This module governs the reservation of inventory stock for the duration of a sho
 | :--- | :--- | :--- | :--- | :--- |
 | `RESERVED` | `CHECKOUT_COMPLETED` | None | `CONSUMED` | `InventoryPort.decrementStock()` |
 | `RESERVED` | `USER_REMOVED_FROM_CART` | None | `RELEASED` | `InventoryPort.releaseHold()` |
-| `RESERVED` | `TIMER_EXPIRED` | 900 seconds elapsed since `created_at` | `EXPIRED` | `InventoryPort.releaseHold()` |
+| `RESERVED` | `TIMER_EXPIRED` | At least 900 seconds elapsed since `created_at` | `EXPIRED` | `InventoryPort.releaseHold()` |
 
 #### 7. Test Requirements
 
-One contract test per Failure Matrix row; one property test for I-1, generating concurrent reservation attempts against a fixed stock level and asserting the sum of `RESERVED` quantities never exceeds it; one boundary test confirming a reservation at exactly 900 seconds has not yet expired and one at 901 seconds has.
+One contract test per Failure Matrix row, the race row issuing two requests for the final unit from two threads and asserting that exactly one succeeds; one transition test per State Rules row; one property test for I-1, generating sequences of reservation attempts against a fixed stock level and asserting the sum of `RESERVED` quantities never exceeds it; one boundary test for N-2 confirming a reservation at 899 seconds has not yet expired and one at exactly 900 seconds has.
 
 #### 8. Open Questions
 
@@ -2739,7 +2897,7 @@ Three named smells, three targeted refactorings, one afternoon, and a document t
 
 Following Chapter 11's constrained loop, Init loads `SPEC-ARCH-000`, `SPEC-INV-021` in full, and the agent instruction file; nothing from Checkout, Billing, or any other domain enters context. Plan produces a short, reviewable statement before any code exists:
 
-> Deriving from `SPEC-INV-021`: three contract tests from §5, one property test from I-1, two boundary tests from §7. No implementation will be written until this suite is reviewed.
+> Deriving from `SPEC-INV-021`: three contract tests from §5, three transition tests from §6, one property test from I-1, two boundary tests for N-2. No implementation will be written until this suite is reviewed.
 
 The property test, once written, looks like this:
 
@@ -2747,28 +2905,30 @@ The property test, once written, looks like this:
 from hypothesis import given, strategies as st
 
 @given(st.lists(st.integers(min_value=1, max_value=5), min_size=1, max_size=20))
-def test_i1_reserved_quantity_never_exceeds_stock(reservation_requests, item_with_stock_of_10):
-    for qty in reservation_requests:
+def test_i1_reserved_quantity_never_exceeds_stock(requests: list[int]) -> None:
+    inventory = InMemoryInventory()
+    item = inventory.add_item(on_hand=10)
+    for qty in requests:
         try:
-            reserve(item_with_stock_of_10, Quantity(qty))
+            reserve(inventory, item, Quantity(qty))
         except InsufficientStockError:
             pass
-    assert total_reserved(item_with_stock_of_10) <= 10
+    assert inventory.total_reserved(item) <= 10
 ```
 
-A human reviews the suite, confirms it covers every row §5 and §7 name, and approves it. Execute writes the implementation against the reviewed suite, and Validate runs the Three Gates clean on the first attempt — lint, strict types, and every derived test passing, including the property test above, which Hypothesis has by this point run against several hundred generated combinations of concurrent reservation requests with no counterexample found. By every measure this book has built up to this point, `SPEC-INV-021` v1.0.0 is a success.
+Each generated case builds its own inventory, so one case's reservations never leak into the next. The test is sequential on purpose: interleaving is the race row's contract test's job, not this one's. A human reviews the suite, confirms it covers every clause and every row §2, §4, §5, and §6 name, and approves it. Execute writes the implementation against the reviewed suite, and Validate runs the Three Gates clean on the first attempt — lint, strict types, and every derived test passing, including the property test above, which Hypothesis has by this point run against its default hundred generated sequences of reservation requests with no counterexample found. By every measure this book has built up to this point, `SPEC-INV-021` v1.0.0 is a success.
 
-Read the spec-coverage number the pipeline reports alongside that success, and it says exactly what Chapter 10 promised it would: one hundred percent, every Failure Matrix row and every invariant clause exercised by at least one derived test. It is worth sitting with why that number, true and mechanically verified, still did not prevent the failure 17.4 describes. Spec coverage measures whether every clause a specification actually states has a test protecting it. It cannot measure whether the specification stated every clause the domain actually needed, because that question is not about the tests at all — it is about the document, and no coverage metric computed from a document can see past that document's own boundary. This is the one honest limit Chapter 10 flagged and this chapter now makes concrete: a hundred percent spec-coverage report is a strong claim about internal consistency, and it is not, and was never meant to be, a claim that the specification itself is complete.
+Read the spec-coverage number the pipeline reports alongside that success, and it says exactly what Chapter 10 promised it would: one hundred percent, every numbered clause, every Failure Matrix row, and every State Rules row cited by at least one derived test. It is worth sitting with why that number, true and mechanically verified, still did not prevent the failure 17.4 describes. Spec coverage measures whether every clause a specification actually states has a test protecting it. It cannot measure whether the specification stated every clause the domain actually needed, because that question is not about the tests at all — it is about the document, and no coverage metric computed from a document can see past that document's own boundary. This is the honest limit of the metric Chapter 10 defined, and this chapter now makes it concrete: a hundred percent spec-coverage report is a strong claim about internal consistency, and it is not, and was never meant to be, a claim that the specification itself is complete.
 
 ## 17.4 The first failure: expiry during payment
 
-The gap surfaces two weeks later, in staging, on a scenario nobody's test suite generated because nothing in the specification described it as a scenario at all. A test engineer, running a manual exploratory pass rather than an automated one, adds an item to a cart, waits until the fifteen-minute timer has almost elapsed, and begins checkout at the fourteen-minute-fifty-eight-second mark — deliberately, to see what happens at the edge Chapter 5 would call a temporal boundary. Payment processing, which involves a round trip to an external gateway, takes four seconds. At the nine-hundred-and-first second, `TIMER_EXPIRED` fires against a reservation that `CHECKOUT_COMPLETED` is about to consume, and `FSM-INV-01`, read literally, permits both transitions from the same `RESERVED` state with no stated precedence between them. In the actual run, the timer wins the race: the reservation moves to `EXPIRED`, the stock is released, and — because nothing was holding it — immediately claimed by a different, unrelated test transaction running in the same environment. The payment that was already in flight then succeeds, on stock that a moment earlier had been sold to somebody else.
+The gap surfaces two weeks later, in staging, on a scenario nobody's test suite generated because nothing in the specification described it as a scenario at all. A test engineer, running a manual exploratory pass rather than an automated one, adds an item to a cart, waits until the fifteen-minute timer has almost elapsed, and begins checkout at the fourteen-minute-fifty-eight-second mark — deliberately, to see what happens at the edge Chapter 5 would call a temporal boundary. Payment processing, which involves a round trip to an external gateway, takes four seconds. At the nine-hundredth second, `TIMER_EXPIRED` fires against a reservation that `CHECKOUT_COMPLETED` is about to consume, and `FSM-INV-01`, read literally, permits both transitions from the same `RESERVED` state with no stated precedence between them. In the actual run, the timer wins the race: the reservation moves to `EXPIRED`, the stock is released, and — because nothing was holding it — immediately claimed by a different, unrelated test transaction running in the same environment. The payment that was already in flight then succeeds, on stock that a moment earlier had been sold to somebody else.
 
-This is not a bug in the implementation. The generated code faithfully implements `FSM-INV-01` exactly as written, and Chapter 10's Three Gates all passed because nothing in the specification stated a rule for this exact race to violate. It is a specification gap in Chapter 13's precise sense: `SPEC-INV-021` never modeled that checkout itself takes measurable time, and it never said what should happen to a reservation's timer during the window checkout occupies. Per Chapter 11's stop conditions, this is exactly the situation in which the correct move is not to patch the generated code — the Golden Rule from Chapter 4 forbids it outright — but to treat the discovery as evidence the specification needs a new clause, and to route the fix upstream.
+This is not a bug in the implementation. The generated code faithfully implements `FSM-INV-01` exactly as written, and Chapter 10's Three Gates all passed because nothing in the specification stated a rule for this exact race to violate. It is a specification gap, not an implementation defect: `SPEC-INV-021` never modeled that checkout itself takes measurable time, and it never said what should happen to a reservation's timer during the window checkout occupies. Per Chapter 11's stop conditions, this is exactly the situation in which the correct move is not to patch the generated code — the Golden Rule from Chapter 4 forbids it outright — but to treat the discovery as evidence the specification needs a new clause, and to route the fix upstream.
 
 It is worth being precise about which smell this actually is, because it does not map cleanly onto any single row in Chapter 13's catalog, and naming that mismatch is itself useful. It is not quite Happy Path Only, since §5 does enumerate real failure conditions. It is not quite Prose State Machine, since `FSM-INV-01` is already a proper table. The closest name for it is an incomplete decision table in Chapter 7's specific sense: two events, `TIMER_EXPIRED` and `CHECKOUT_COMPLETED`, both legitimately reachable from the same state, `RESERVED`, with no stated precedence and no guard distinguishing the case where both become eligible at nearly the same instant. Chapter 7 argued that a decision table's completeness can be checked mechanically by walking every combination of conditions; what this incident exposes is that the table's condition set itself was incomplete, because nothing in it captured "checkout is currently in progress" as a condition at all. A complete table over an incomplete set of conditions still has gaps, and no amount of row-by-row auditing catches a missing column.
 
-The team also has to answer a harder question before writing any new clause: was this the only such race, or did the review that produced v1.0.0 simply not think to look for others? A second look at `FSM-INV-01` turns up one more candidate — `USER_REMOVED_FROM_CART` and `TIMER_EXPIRED` could, in principle, race the same way if a browser tab sends a delayed removal request after the timer has already fired — but the team judges that case harmless, since both transitions lead to a released reservation regardless of which wins, and releasing stock twice is idempotent in a way consuming it once while also expiring it is not. That judgment goes into the specification too, as a one-line note in §6, rather than being made silently and left for the next reader to wonder whether anyone had considered it.
+The team also has to answer a harder question before writing any new clause: was this the only such race, or did the review that produced v1.0.0 simply not think to look for others? A second look at `FSM-INV-01` turns up one more candidate — `USER_REMOVED_FROM_CART` and `TIMER_EXPIRED` could, in principle, race the same way if a browser tab sends a delayed removal request after the timer has already fired — but the team judges that case harmless, since whichever event arrives first moves the reservation out of `RESERVED`, the table has no row for the second, and the hold is released exactly once either way. That judgment only holds if an event with no matching row is ignored, which v1.0.0 never said, so it goes into the specification too, as a clause of its own, rather than being made silently and left for the next reader to wonder whether anyone had considered it.
 
 ## 17.5 Amending the spec
 
@@ -2778,7 +2938,7 @@ The team's fix is a new state, inserted between `RESERVED` and `CONSUMED`, that 
 ---
 id: SPEC-INV-021
 title: Stock Reservation with Expiry
-version: 1.1.0
+version: 2.0.0
 status: active
 owner: inventory-team
 depends_on: [SPEC-ARCH-000]
@@ -2786,25 +2946,34 @@ supersedes: []
 ---
 ```
 
-The Data Model's `status` enum grows a fifth value, `PAYMENT_PENDING`, and §2 gains a clause stating the rule the race exposed:
+The Data Model's `status` enum grows a fifth value, `PAYMENT_PENDING`, `Reservation` gains `reserved_seconds`, the time it has spent in `RESERVED`, and §2 amends one clause and gains three, stating the rules the race exposed:
 
+- N-2: A reservation **MUST** expire once it has spent 900 seconds in `RESERVED`, unless it is consumed or released first; time spent in `PAYMENT_PENDING` does not count.
 - N-3: While a reservation is in `PAYMENT_PENDING`, `TIMER_EXPIRED` **MUST NOT** fire against it; the expiry timer **MUST** be paused on entry to `PAYMENT_PENDING` and **MUST** resume only if the reservation returns to `RESERVED`.
+- N-4: An event with no row in `FSM-INV-01` for the reservation's current state **MUST** leave the reservation unchanged.
+- N-5: A reservation **MUST NOT** remain in `PAYMENT_PENDING` for more than 120 seconds.
 
-`FSM-INV-01` gains three rows and loses none, because nothing about the original three transitions was wrong — they were incomplete.
+`FSM-INV-01` loses one row and gains four. The row that took `RESERVED` straight to `CONSUMED` on `CHECKOUT_COMPLETED` is the racing row itself, and keeping it beside the new path would have kept the race. The table now reads, in full:
 
 | Initial State | Event | Guard | Final State | Side Effect |
 | :--- | :--- | :--- | :--- | :--- |
 | `RESERVED` | `CHECKOUT_INITIATED` | None | `PAYMENT_PENDING` | `InventoryPort.pauseExpiry()` |
+| `RESERVED` | `USER_REMOVED_FROM_CART` | None | `RELEASED` | `InventoryPort.releaseHold()` |
+| `RESERVED` | `TIMER_EXPIRED` | `reserved_seconds` is at least 900 | `EXPIRED` | `InventoryPort.releaseHold()` |
 | `PAYMENT_PENDING` | `PAYMENT_SUCCEEDED` | None | `CONSUMED` | `InventoryPort.decrementStock()` |
 | `PAYMENT_PENDING` | `PAYMENT_FAILED` | None | `RESERVED` | `InventoryPort.resumeExpiry()` |
+| `PAYMENT_PENDING` | `PAYMENT_TIMED_OUT` | 120 seconds elapsed in `PAYMENT_PENDING` | `EXPIRED` | `InventoryPort.releaseHold()` |
 
-The version bump is MINOR by Chapter 12's rule, not MAJOR: no existing caller's guarantee weakens, because nothing in v1.0.0 ever promised what happens during checkout — the gap simply had no defined behavior, and N-3 supplies one without breaking anything a conforming caller relied on. The Changelog gains an honest entry:
+The last row exists because a paused timer with no other exit is a reservation that can hold stock forever behind a gateway that never answers. What Checkout does with a payment that succeeds after that timeout is a question for `SPEC-ORD-007`, the order lifecycle, and §8 now records it as open instead of reading "None at this time."
+
+The version bump is MAJOR by Chapter 12's rule, although most of the diff reads as additions. The test is whether a conforming caller could break, and three can: one that handled four statuses exhaustively now meets a fifth, one that sent `CHECKOUT_COMPLETED` now sends an event with no row, and one that relied on a hold ending 900 seconds after creation now sees it outlive that deadline. The Changelog gains an honest entry:
 
 ```markdown
-### 1.1.0 — 2026-08-19
-- MINOR: Added PAYMENT_PENDING state and N-3, pausing the expiry timer
-  during checkout to close a race between TIMER_EXPIRED and
-  CHECKOUT_COMPLETED discovered in staging.
+### 2.0.0 — 2026-08-19
+- MAJOR: Added PAYMENT_PENDING and N-3 to N-5; amended N-2 to count
+  only time in RESERVED; replaced CHECKOUT_COMPLETED with
+  CHECKOUT_INITIATED and the PAYMENT_* events, closing a race between
+  TIMER_EXPIRED and CHECKOUT_COMPLETED discovered in staging.
 - Owner: inventory-team
 ```
 
@@ -2817,7 +2986,8 @@ Author: Inventory Guild <inventory-guild@meridian.example>
     spec(inventory): add PAYMENT_PENDING state to close expiry race
 
     - Add N-3: expiry timer MUST pause during checkout
-    - Add PAYMENT_PENDING to Reservation.status and FSM-INV-01
+    - Add N-4 (unlisted events ignored), N-5 (120 s payment limit)
+    - Amend N-2; add PAYMENT_PENDING to Reservation.status and FSM-INV-01
     - Reference: staging incident found via manual exploratory test
 ```
 
@@ -2828,31 +2998,32 @@ Author: Coding Agent <agent-ci@meridian.example>
     impl(inventory): regenerate reservation lifecycle from spec 7c1d9e2
 
     - Added pauseExpiry/resumeExpiry to InventoryPort
-    - Regenerated FSM transition handling (7 rows, up from 3)
-    - New property test: expiry never fires during PAYMENT_PENDING
+    - Regenerated FSM transition handling (6 rows, up from 3)
+    - New tests: expiry never fires during PAYMENT_PENDING;
+      PAYMENT_TIMED_OUT at 120 seconds; unlisted events ignored
     - Static analysis: passed; spec coverage: 100%
 ```
 
-The regenerated suite includes a new test, transcribed directly from N-3, that constructs a reservation, transitions it to `PAYMENT_PENDING`, advances a mocked clock past the nine-hundred-second mark, and asserts the reservation is still exactly where it was left — the test that would have caught this failure in Chapter 11's constrained loop, months earlier, had N-3 existed from the start.
+The regenerated suite includes a new test, transcribed directly from N-3, that constructs a reservation, transitions it to `PAYMENT_PENDING`, advances a mocked clock past the nine-hundred-second mark, and asserts the reservation is still exactly where it was left — the test that would have caught this failure in Chapter 11's constrained loop, two weeks earlier, had N-3 existed from the start.
 
 ## 17.6 Retrospective: what the spec caught that a prompt would not
 
 Run the counterfactual Chapter 4 already argued for in the abstract, concretely, against this exact feature. An engineer who had simply prompted an agent with the ticket's two sentences — reserve stock, release after fifteen minutes — would have received a working implementation on the first try, exactly as the discount-calculation agent in Chapter 10 did, and exactly as unprotected against the same race, because nothing about an unstructured prompt would have produced a state machine explicit enough to reveal that checkout occupies time the original model never accounted for. The race would very likely have shipped to production rather than staging, discovered not by an exploratory test but by a customer complaint about a double-sold item during a high-traffic afternoon, diagnosed under incident pressure rather than during a calm regression run, and patched — per every instinct Chapter 4 warned against — directly in the generated code, at two in the morning, by someone who would never have circled back to write down what they'd learned.
 
-What the specification actually caught was not the race itself — a test engineer's manual exploration caught that, and no amount of specification discipline replaces the value of someone deliberately prodding a system's edges. What the specification caught was everything downstream of the discovery: a precise, citable location for the fix (`N-3`, `FSM-INV-01`), a mechanical way to verify the fix actually closed the gap (a derived test, not a hand-verified patch), a version history explaining why `PAYMENT_PENDING` exists for the next engineer who wonders, and a regenerated implementation that reproduces the fix from source rather than carrying it as an unrepeatable manual edit. The gap was inevitable — Chapter 1 conceded from the first page that specifications narrow an output space, they do not eliminate every possible failure a system can have. What Spec-Driven Development changed was not whether this feature could fail. It was how expensive the failure was to find, to fix, to explain, and to trust was actually fixed — the four questions this entire book has spent seventeen chapters arguing a specification answers and a prompt does not.
+What the specification actually caught was not the race itself — a test engineer's manual exploration caught that, and no amount of specification discipline replaces the value of someone deliberately prodding a system's edges. What the specification caught was everything downstream of the discovery: a precise, citable location for the fix (`N-3`, `FSM-INV-01`), a mechanical way to verify the fix actually closed the gap (a derived test, not a hand-verified patch), a version history explaining why `PAYMENT_PENDING` exists and why the version number jumped for the next engineer who wonders, and a regenerated implementation that reproduces the fix from source rather than carrying it as an unrepeatable manual edit. The gap was inevitable — Chapter 1 conceded that specifications narrow an output space, they do not eliminate every possible failure a system can have. What Spec-Driven Development changed was not whether this feature could fail. It was how expensive the failure was to find, to fix, to explain, and to trust was actually fixed — the four questions this entire book has spent seventeen chapters arguing a specification answers and a prompt does not.
 
-Compare the two timelines one more time, end to end, because the comparison is the chapter's actual conclusion rather than a rhetorical flourish. The prompt-only timeline: a working feature ships in days, a customer reports a double-sold item weeks later, an engineer reproduces it under pressure, patches the running service directly, and the fix lives nowhere but that one deployment until someone eventually forgets it exists and reverts it during an unrelated cleanup. The specification-driven timeline: a working feature ships in a few more days than the prompt would have taken, a test engineer's deliberate exploration in staging finds the same gap before a single customer ever sees it, the fix is a nine-line addition to a document three people review in an afternoon, and the resulting `N-3` protects every future regeneration of this module for as long as the specification exists. Both timelines encounter the identical gap. Only one of them pays for it once.
+Compare the two timelines one more time, end to end, because the comparison is the chapter's actual conclusion rather than a rhetorical flourish. The prompt-only timeline: a working feature ships in days, a customer reports a double-sold item weeks later, an engineer reproduces it under pressure, patches the running service directly, and the fix lives nowhere but that one deployment until someone eventually forgets it exists and reverts it during an unrelated cleanup. The specification-driven timeline: a working feature ships in a few more days than the prompt would have taken, a test engineer's deliberate exploration in staging finds the same gap before a single customer ever sees it, the fix is a dozen changed lines in a document three people review in an afternoon, and the resulting `N-3` protects every future regeneration of this module for as long as the specification exists. Both timelines encounter the identical gap. Only one of them pays for it once.
 
 None of this required a smarter agent, a longer specification, or a reviewer who happened to anticipate a payment-timing race in advance — nobody on Meridian's Inventory team saw it coming either, and the honest record of that fact is exactly what the Changelog entry preserves rather than hides. What it required was a structure in which the gap, once found, had somewhere specific to go: a clause to add, a test to derive from it, a version to bump, and a commit pair to carry the reasoning forward. A prompt has no such structure to receive a lesson into. A specification does, and that difference, multiplied across every feature a team the size of Meridian's ships in a year, is the entire economic argument this book has been making since Chapter 1's cost curve.
 
 ## Key Takeaways
 
-- A two-sentence ticket carries the same hidden decisions Chapter 5 found in a sixteen-word requirement sentence, and a twenty-minute draft specification is where those decisions first become visible enough to review.
+- A two-sentence ticket carries the same hidden decisions Chapter 5 found in a fifteen-word requirement sentence, and a twenty-minute draft specification is where those decisions first become visible enough to review.
 - A first draft written in good faith still reliably contains the smells Chapter 13 catalogs; the value of the vocabulary is turning "something feels incomplete" into three named, independently fixable defects in one afternoon.
 - Passing every one of Chapter 10's Three Gates on the first attempt is not proof a specification is complete — it is proof the specification's own stated clauses are internally satisfied, which says nothing about a scenario the specification never modeled in the first place.
 - A specification gap discovered after code ships is not a reason to patch the code; it is evidence for exactly one new clause, added through the review flow, that removes the ambiguity for every future regeneration rather than for the one instance a human happened to catch.
-- A version bump for a gap-closing clause is usually MINOR, not MAJOR, because nothing about the original document promised behavior for the scenario it never addressed — the fix adds a guarantee rather than breaking one.
-- The commit pair — a spec commit citing the discovery, an implementation commit citing the spec commit's hash — turns a production incident into a permanent, traceable part of the system's history rather than an unrepeatable hallway story.
+- A gap-closing change is MINOR only when no conforming caller can break, and this one added a status, replaced an event, and stretched a deadline, so it is MAJOR however additive its diff looks.
+- The commit pair — a spec commit citing the discovery, an implementation commit citing the spec commit's hash — turns a staging incident into a permanent, traceable part of the system's history rather than an unrepeatable hallway story.
 - What a specification protects against is not the existence of gaps, which no discipline eliminates entirely, but the cost of finding them, fixing them, and trusting the fix — the exact four-part cost a prompt-only approach pays in full, every time, with no discount for having paid it once before.
 
 
@@ -2864,19 +3035,19 @@ Seventeen chapters ago, this book opened with a weekend prototype nobody could c
 
 For as long as software has existed as a profession, the engineer's daily unit of labor was the line of code: written, reviewed, debugged, and maintained one statement at a time, with craft measured largely by how cleanly those statements were arranged. That unit of labor is not gone — Chapter 1 was explicit that agents still fail, engineers are not obsolete, and specifications do not remove judgment — but it has stopped being where the scarce, valuable work happens. A generator that can produce a syntactically clean implementation on demand has made the line of code cheap in exactly the sense Chapter 1's cost curve described. What remains expensive, and what this book has spent sixteen chapters teaching a vocabulary for, is deciding precisely what must be true before any of those lines exist: the precondition a caller must satisfy, the invariant that must survive every future change nobody has written yet, the failure mode that must have a name before it has a customer attached to it.
 
-That is the shift this book's title names directly. An engineer who has internalized Chapter 3's Hoare triples, Chapter 7's three levels, and Chapter 13's catalog of smells is no longer, primarily, a mason laying syntax brick by brick. They are an architect of constraints — someone whose craft is expressed in which programs a specification rules out, not in which lines a hand happened to type. The quality of a system, under this shift, is no longer measured chiefly by the formal cleanliness of its source code. It is measured by the clarity, rigor, elegance, and mathematical completeness of the specifications that source code was generated to satisfy. A clean specification produces code that is correct, maintainable, and reproducible without limit, on the thousandth regeneration as reliably as the first. A corrupted specification is not rescued by a more capable model; Chapter 2 already explained why a more capable generator sampling from an ambiguous or contradictory instruction simply produces a more confident wrong answer, not a correct one.
+That is the shift this book's title names directly. An engineer who has internalized Chapter 3's Hoare triples, Chapter 7's three levels, and Chapter 13's catalog of smells is no longer, primarily, a mason laying syntax brick by brick. They are an architect of constraints — someone whose craft is expressed in which programs a specification rules out, not in which lines a hand happened to type. The quality of a system, under this shift, is no longer measured chiefly by the formal cleanliness of its source code. It is measured by the clarity, rigor, and precision of the specifications that source code was generated to satisfy. A clean specification produces code whose specified behavior is verified again on every regeneration, the thousandth as mechanically as the first; what the document never stated, as Chapter 17 showed, it cannot protect. A corrupted specification cannot count on being rescued by a more capable model. A capable agent will sometimes notice the contradiction and stop, which is what Chapter 11 asks of it, and when it does not, Chapter 2 already explained why a generator sampling from an ambiguous or contradictory instruction produces a more confident wrong answer, not a correct one.
 
 ## What changes for careers
 
-The engineers best positioned for this shift are not necessarily the ones who write the fastest code today. They are the ones who ask the sharpest questions about what a system must guarantee before anyone writes a line — the habit Chapter 3 built around three questions asked in writing, and Chapter 5 built around six kinds of ambiguity checked before a sentence is trusted. That habit was always valuable. What has changed is that it is now the differentiating skill, because the skill it used to compete against — typing correct syntax quickly — has been commoditized in the precise sense Chapter 1 opened this book by naming.
+The engineers best positioned for this shift are not necessarily the ones who write the fastest code today. They are the ones who ask the sharpest questions about what a system must guarantee before anyone writes a line — the habit Chapter 3 built around three questions asked in writing, and Chapter 5 built around seven kinds of ambiguity checked before a sentence is trusted. That habit was always valuable. What has changed is that it is now the differentiating skill, because the skill it used to compete against — typing correct syntax quickly — has been commoditized in the precise sense Chapter 1 opened this book by naming.
 
 This is not a demotion, and treating it as one misreads what the work actually asks of a practitioner. Writing a Level 2 decision table that is both complete and consistent, in Chapter 7's sense, requires the same rigor as writing correct code, redirected at a higher level of abstraction — closer, in fact, to what senior engineers have always spent their most valuable hours doing in design reviews and architecture discussions, now formalized into an artifact a generator can act on directly rather than a conversation that evaporates the moment the meeting ends. A career built on this book's discipline compounds instead of depreciating, because a well-specified system's value survives every regeneration of its implementation, while a career built purely on syntactic fluency competes against a capability that gets cheaper every year Chapter 1's curve continues.
 
 ## What changes for teams
 
-A team that adopts this discipline changes its rhythm before it changes anything visible in its output. Chapter 4's opening scenario showed two Meridian teams building the same feature two different ways, and the six-week gap between them was not a gap in talent — it was a gap in where each team's thinking happened. A team whose thinking happens in specifications produces pull requests a reviewer can actually argue with, onboarding documents a new hire can trust on day one, and incident retrospectives that end in a clause added to a document rather than a Slack thread nobody will find again in six months. Chapter 12's commit pairs and Chapter 9's naming conventions are not process for its own sake; they are what makes a team's accumulated judgment durable across the people who happen to be on the team at any given moment, which is the property Chapter 1 named as the one thing a codebase without specifications structurally cannot have.
+A team that adopts this discipline changes its rhythm before it changes anything visible in its output. Chapter 4's opening scenario showed two Meridian teams building the same feature two different ways, and the gap that had opened between them by week six was not a gap in talent — it was a gap in where each team's thinking happened. A team whose thinking happens in specifications produces pull requests a reviewer can actually argue with, onboarding documents a new hire can trust on day one, and incident retrospectives that end in a clause added to a document rather than a chat thread nobody will find again in six months. Chapter 12's commit pairs and Chapter 9's naming conventions are not process for its own sake; they are what makes a team's accumulated judgment durable across the people who happen to be on the team at any given moment, which is the property Chapter 1 named as the one thing a codebase without specifications structurally cannot have.
 
-The role split Chapter 11 introduced — spec reviewer, test synthesizer, implementer — is also a preview of how team structure itself may keep changing, not a final answer. What stays constant, regardless of how the roles are eventually divided between humans and agents, is that someone has to hold the authority Chapter 8 assigned to a specification's `owner` field: the accountability for deciding what must be true. That authority does not automate away. It is, if anything, the one thing in this entire book that a generator cannot be handed, because deciding what a system should guarantee is a business and human judgment no amount of constraint density can substitute for.
+The role split Chapter 11 introduced — spec reviewer, test synthesizer, implementer — is also a preview of how team structure itself may keep changing, not a final answer. What stays constant, regardless of how the roles are eventually divided between humans and agents, is that someone has to hold the authority Chapter 9 assigned to a specification's `owner` field: the accountability for deciding what must be true. That authority does not automate away. An agent can draft a specification, as Chapter 16's reverse spec showed, and critique one, as Chapter 11's spec reviewer does; approving it stays a human act. Accountability is, if anything, the one thing in this entire book that a generator cannot be handed, because deciding what a system should guarantee is a business and human judgment no amount of constraint density can substitute for.
 
 ## What changes for education
 
@@ -2884,22 +3055,22 @@ Teaching software engineering has, for decades, meant teaching people to read an
 
 ## A closing charge
 
-Return, finally, to the two Checkout and Billing teams from Chapter 4's opening scenario, six weeks apart on the same feature, and consider what actually separated them. Neither team was more talented. Neither had access to a better generator. The gap was entirely a matter of which artifact each team treated as authoritative — the running code, resampled with every regeneration and trusted by nobody past the last person who read it, or the specification, reviewed, versioned, and durable in exactly the way this book has spent seventeen chapters teaching a vocabulary to build.
+Return, finally, to the two Checkout and Billing teams from Chapter 4's opening scenario, two days apart at delivery and much further apart by week six, and consider what actually separated them. Neither team was more talented. Neither had access to a better generator. The gap was entirely a matter of which artifact each team treated as authoritative — the running code, resampled with every regeneration and trusted by nobody past the last person who read it, or the specification, reviewed, versioned, and durable in exactly the way this book has spent seventeen chapters teaching a vocabulary to build.
 
 The charge this book leaves you with is not to write more documentation. It is to recognize that the discipline of stating, precisely and in writing, what a system must guarantee has stopped being a nice-to-have practiced by careful teams with time to spare, and has become the actual site of engineering judgment in a world where generating the code itself is no longer the hard part. Write the contract before the function. Write the invariant before the test. Write the decision table before the conditional. The specification is not documentation of the software. For as long as a generator is willing to synthesize whatever a clean specification asks of it, the specification is the software — and everything else, every line an agent produces from it, is a reproducible, disposable, endlessly regenerable consequence of having gotten that one document right.
 
-None of this requires waiting for a better tool, a more capable model, or a more mature ecosystem to arrive first. Every technique in this book runs today, on the plainest available setup: a Markdown file, a schema validator, a test runner, and a coding agent willing to read what it is given. The discipline was always available to any team willing to spend the twenty minutes Chapter 4's Billing team spent before writing a line of code, and the only genuinely scarce ingredient was ever the decision to spend them. That decision is yours to make on the next ticket you pick up, not on some future one waiting for the field to catch up. Start there.
+None of this requires waiting for a better tool, a more capable model, or a more mature ecosystem to arrive first. Every technique in this book runs today, on the plainest available setup: a Markdown file, a schema validator, a test runner, and a coding agent willing to read what it is given. The discipline was always available to any team willing to spend the day and a half Chapter 4's Billing team spent before writing a line of code, and the only genuinely scarce ingredient was ever the decision to spend it. That decision is yours to make on the next ticket you pick up, not on some future one waiting for the field to catch up. Start there.
 
 
 # Appendices
 
 These four appendices are reference material, not a fifth part of the argument. Each one distills a discipline the main chapters spent a full chapter deriving into a form meant to sit open in a second window while you draft, review, or onboard a colleague — the template to start from, the vocabulary to check against, the checklist to run before a document leaves review, and the shared terms to point a newcomer at instead of re-explaining them from scratch every time.
 
-None of the four appendices replaces reading the chapter it summarizes. A template filled in without understanding why each section exists produces a document that satisfies `check_manuscript.py`-style structural linting and still contains every smell Chapter 13 catalogs; a checklist run mechanically by someone who has not internalized what each question is actually testing for becomes a box-ticking exercise rather than a review. Treat what follows as compressed notation for arguments made in full elsewhere, in the same spirit RFC 2119's own cheat sheet in Appendix B compresses a standard that took the IETF far more than one page to justify.
+None of the four appendices replaces reading the chapter it summarizes. A template filled in without understanding why each section exists produces a document that satisfies a structural linter and still contains every smell Chapter 13 catalogs; a checklist run mechanically by someone who has not internalized what each question is actually testing for becomes a box-ticking exercise rather than a review. Treat what follows as compressed notation for arguments made in full elsewhere, in the same spirit RFC 2119's own cheat sheet in Appendix B compresses a standard that took the IETF far more than one page to justify.
 
 ## Appendix A: Clean Spec Template
 
-Copy the block below as the starting point for any new specification. Replace every bracketed placeholder; delete no section, even when its content is only the word "None." Chapter 9 develops the reasoning behind each part in full, and Chapter 15's assembled `SPEC-CORE-001` is the fullest worked example of every section filled in at once.
+Copy the block below as the starting point for any new specification. Replace every bracketed placeholder; delete no section, even when its content is only the word "None." Chapter 9 develops the reasoning behind each part in full, and Chapter 15's assembled `SPEC-CORE-001` is the longest worked example, though it states its rules as invariants and normative clauses rather than as a per-operation contract block. The one declared exception to the nine sections is a Level 0 architecture specification such as `SPEC-ARCH-000`, as Chapter 9 explains.
 
 ```markdown
 ---
@@ -2919,6 +3090,8 @@ supersedes: []
 [What this document governs, and what it explicitly does not.]
 
 ## 2. Normative Constraints
+
+[The BCP 14 boilerplate sentence from Appendix B.]
 
 - N-1: [A single obligation, using MUST, MUST NOT, SHOULD, SHOULD NOT, or MAY.]
 
@@ -2956,7 +3129,8 @@ supersedes: []
 ## 7. Test Requirements
 
 [What the derived suite must cover: one test per Failure Matrix row, one
-boundary test per Data Model bound, one property test per invariant.]
+test per State Rules row, one boundary test per Data Model bound, one
+property test per invariant.]
 
 ## 8. Open Questions
 
@@ -2970,19 +3144,19 @@ there are genuinely none.]
 
 ## Appendix B: RFC 2119 Cheat Sheet
 
-Chapter 5 develops the reasoning; this is the reference to keep open while drafting. The vocabulary fixes exactly one of the six kinds of ambiguity Chapter 5's taxonomy names — obligation strength — and nothing here substitutes for quantifying a magnitude, naming a channel, or resolving a referential gap; those still need the specific number, name, or clause the sentence was missing.
+Chapter 5 develops the reasoning; this is the reference to keep open while drafting. The vocabulary fixes exactly one of the seven kinds of ambiguity Chapter 5's taxonomy names — the modal one, obligation strength — and nothing here substitutes for quantifying a magnitude, naming a channel, or resolving a referential gap; those still need the specific number, name, or clause the sentence was missing.
 
 | Keyword | Meaning | Example |
 | :--- | :--- | :--- |
-| MUST / SHALL | An absolute requirement. | "The account **MUST** exist and be `ACTIVE`." |
+| MUST / REQUIRED / SHALL | An absolute requirement. | "The account **MUST** exist and be `ACTIVE`." |
 | MUST NOT / SHALL NOT | An absolute prohibition. | "Dispatch **MUST NOT** block the payment transaction." |
 | SHOULD / RECOMMENDED | A recommendation; valid reasons to deviate may exist, but the implications must be understood and weighed first. | "Retries **SHOULD** use exponential backoff." |
 | SHOULD NOT / NOT RECOMMENDED | The inverse recommendation; the same weighing applies before permitting the behavior. | "A single request **SHOULD NOT** exceed 1 MB." |
 | MAY / OPTIONAL | A genuinely discretionary feature; no caller may assume its presence or its absence. | "The system **MAY** additionally deliver by SMS." |
 
-The keywords carry this meaning **only** in uppercase. State the boilerplate sentence near the top of every specification that uses them:
+The keywords carry this meaning **only** in uppercase. State the boilerplate sentence, which is RFC 8174's own wording, near the top of every specification that uses them, as the template in Appendix A does:
 
-> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174, when, and only when, they appear in all capitals, as shown here.
+> The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here.
 
 Four checks before a draft leaves review: no SHOULD is standing in for a MUST the author was reluctant to write; no MAY is standing in for an undecided question that belongs in Open Questions instead; no "will" is doing the work of a normative keyword; no SHOULD NOT is standing in for an absolute prohibition that needs MUST NOT. A fifth check catches what the vocabulary alone cannot: scan every adjective and adverb near a modal keyword — "quickly," "reasonably," "as needed" — and replace it with a number, a unit, or a named bound, because a precisely worded obligation attached to an unquantified magnitude is still, in practice, an instruction to guess.
 
@@ -3009,7 +3183,7 @@ Run every draft through both halves of this checklist before it leaves `review` 
 - Does the header carry `id`, `title`, `version`, `status`, `owner`, `depends_on`, and `supersedes`? A missing field is a question the document cannot answer about itself.
 - Are all nine sections present, in order, even where a section reads "None"? An omitted section is indistinguishable from one nobody thought to write.
 - Is every normative statement numbered `N-`, and every precondition, postcondition, and invariant numbered `P-`, `Q-`, or `I-`? An unnumbered rule cannot be cited by a test, a review comment, or a commit message.
-- Is the document under three hundred lines, or, if not, is the overage an honestly large single responsibility rather than a second domain that crept in? Length past the limit is a symptom to investigate, not an automatic failure.
+- Is the document at or under three hundred lines? The limit is hard: a document past it is split before it leaves review, into a companion specification when one responsibility is honestly large, or along the domain boundary when a second domain crept in.
 - Does every Failure Matrix row have a named domain code and a required action, not a generic "error"? A generic error tells a caller nothing it can branch on.
 - Does the file live at `specs/modules/<domain>/<id>-<slug>.md`, with any companion schema beside it? A specification with no fixed location invites exactly the "which document is current" confusion Chapter 9 opened with.
 - Does every schema set `additionalProperties: false`? A schema that admits arbitrary extra fields is a suggestion, not a contract.
@@ -3017,9 +3191,9 @@ Run every draft through both halves of this checklist before it leaves `review` 
 
 ## Appendix D: Glossary
 
-Roughly forty terms this book treats as load-bearing vocabulary, gathered here so a reader can look one up without hunting back through the chapter that coined it. Where a term was given a formal, numbered form earlier in the book, the glossary entry states the plain-language sense rather than reproducing the notation.
+Nearly sixty terms this book treats as load-bearing vocabulary, gathered here so a reader can look one up without hunting back through the chapter that coined it. Where a term was given a formal, numbered form earlier in the book, the glossary entry states the plain-language sense rather than reproducing the notation.
 
-**Agent instruction file.** A hand-written, non-normative document, such as one in the `CLAUDE.md` family, stating how work gets done in a repository — source of truth, workflow, coding constraints — never a business rule itself.
+**Agent instruction file.** A hand-written, non-normative document, such as `AGENTS.md`, stating how work gets done in a repository — source of truth, workflow, coding constraints — never a business rule itself.
 
 **Boundary test.** A test constructed at the exact edge of a schema's stated bound — the smallest legal value, or one unit past the largest allowed one — confirming a `minimum`, `maximum`, or `pattern` is actually enforced rather than merely documented on paper.
 
@@ -3027,15 +3201,15 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Changelog.** A specification's ninth mandatory section, recording one dated, attributed entry per version bump, naming the clause that changed rather than describing the change in vague terms.
 
-**Characterization test.** A test that pins a system's actual current behavior rather than its intended behavior, used to build a safety net before reverse-specifying or refactoring legacy code.
+**Characterization test.** A test whose expected values are recorded by running the existing system, pinning its actual current behavior rather than its intended behavior, used to build a safety net before re-synthesizing or refactoring legacy code.
 
 **Clean Spec.** The discipline this book teaches: writing specifications precise enough that a nondeterministic generator's output space narrows to correct implementations.
 
 **Commit pair.** A specification commit and its linked, regenerated implementation commit, authored separately and cross-referenced by hash, so a reviewer arguing about a business rule reviews exactly the commit that states it.
 
-**Conformance linter.** A CI tool that checks a specification and its code for drift: schema mismatches, missing error coverage, and broken traceability tags.
+**Conformance linter.** A CI tool that checks a specification and its code for drift: schema mismatches, missing spec coverage, broken traceability tags, and implementation commits with no specification commit behind them.
 
-**Constrained loop.** The four-state cycle — Init, Plan, Execute, Validate — a spec-driven agent moves through, receiving only the delta between expected and observed behavior on a failed validation rather than an open-ended conversation.
+**Constrained loop.** The four-state cycle — Init, Plan, Execute, Validate — a spec-driven agent moves through, receiving only the delta between expected and observed behavior on a failed validation rather than an open-ended conversation, with the return from Validate to Execute capped at three retries.
 
 **Constraint Density.** The ratio of formal constraints to total tokens in a specification; a Clean Spec maximizes it.
 
@@ -3057,13 +3231,13 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Hoare triple.** The notation $\{P\}\ C\ \{Q\}$: if precondition $P$ holds before command $C$ runs, postcondition $Q$ holds after.
 
+**Idempotency window.** A stated duration within which a repeated call carrying the same identifying key must be treated as a single operation rather than executed twice, and which every implementation of a port must honor at least as generously as the port's own contract states it must.
+
 **Invariant.** A condition that must hold at every moment an outside observer could look, for every path through the system, for all time.
 
 **Level 0, 1, 2.** The three concentric specification levels: architecture and boundaries, contracts and data model, and state rules and edge cases, respectively.
 
 **Loop invariant.** A truth about a specific mechanism's iteration, belonging in an implementation, not a specification.
-
-**Idempotency window.** A stated duration within which a repeated call carrying the same identifying key must be treated as a single operation rather than executed twice, and which every implementation of a port must honor at least as generously as the port's own contract states it must.
 
 **MAJOR / MINOR / PATCH.** The three levels of a specification's semantic version: MAJOR for a broken guarantee, MINOR for a backward-compatible addition, PATCH for a clarification with no semantic change — classified by whether a conforming caller could break, never by whether the diff merely looks additive.
 
@@ -3077,27 +3251,25 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Port.** An abstract interface a domain layer defines and depends on, implemented by one or more concrete adapters it never names directly.
 
-**Regeneration.** Synthesizing a module's implementation afresh from its current specification, the normal response to a specification change, rather than hand-editing the previous generated output.
-
-**Reverse-drift procedure.** The four-step repair Chapter 12 prescribes for a production hotfix: record the divergence, read the hand-written fix as evidence of a missing clause, add the clause through normal review, and regenerate so the fix survives every future regeneration instead of being silently overwritten by the next one.
-
-**Role split.** Dividing spec review, test synthesis, and implementation across separate agent contexts with separate authority, so an implementer can never quietly narrow the tests it must satisfy to whatever it was about to generate anyway.
-
-**Stop condition.** One of the situations — a semantic gap, a contradiction between specifications, an untestable clause, an unlocalized gate failure — in which a spec-driven agent's correct behavior is to halt and report precisely what it does not know, rather than guess a plausible answer and proceed as though the gap had never existed.
-
 **Postcondition.** What an operation guarantees on return, stated as an exact relation between the state before and after.
 
 **Precondition.** An obligation on the caller; a condition the operation is entitled to assume and is not responsible for checking.
 
 **Property-based testing.** Testing a universally quantified property against a search-generated space of inputs, rather than a hand-picked set of examples.
 
+**Regeneration.** Synthesizing a module's implementation afresh from its current specification, the normal response to a specification change, rather than hand-editing the previous generated output.
+
+**Reverse-drift procedure.** The four-step repair Chapter 12 prescribes for a production hotfix: record the divergence as a `Divergence:` trailer on the hotfix commit, read the hand-written fix as evidence of a missing clause, add the clause through normal review, and regenerate so the fix survives every future regeneration instead of being silently overwritten by the next one.
+
 **Reverse spec.** A specification drafted by reading existing, undocumented code and describing its actual behavior, as the first phase of reverse-specifying a legacy system.
 
-**RFC 2119 / RFC 8174.** The IETF standards defining the uppercase modal vocabulary — MUST, SHOULD, MAY, and their negations — this book's normative statements use.
+**RFC 2119 / RFC 8174.** The two IETF documents, together known as BCP 14, defining the uppercase modal vocabulary — MUST, SHOULD, MAY, and their negations — this book's normative statements use.
+
+**Role split.** Dividing spec review, test synthesis, and implementation across separate agent contexts with separate authority, so an implementer can never quietly narrow the tests it must satisfy to whatever it was about to generate anyway.
 
 **Schema.** A JSON Schema, written to the 2020-12 specification with `additionalProperties: false`, stating a data contract's shape exhaustively.
 
-**Semantic gap.** A task that requires a decision the specification never makes anywhere, and the most common of the four stop conditions an agent actually encounters in ordinary day-to-day work.
+**Semantic gap.** A task that requires a decision the specification never makes anywhere, and the clearest of the four stop conditions Chapter 11 names for an agent's ordinary day-to-day work.
 
 **SOLID for Specifications.** The five principles of Chapter 8 — Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, and Dependency Inversion — restated for specification documents rather than classes.
 
@@ -3105,23 +3277,25 @@ Roughly forty terms this book treats as load-bearing vocabulary, gathered here s
 
 **Spec drift.** The condition where a specification and its implementation have diverged and nothing has recorded that they have.
 
-**Spec ID.** An identifier of the form `SPEC-<DOMAIN>-<NNN>`, permanent, never reassigned, and never reused after deprecation.
-
 **Spec-Driven Development (SDD).** The method in which a human-authored specification determines both a derived test suite and a synthesized implementation, as independent siblings, rather than one being derived from the other.
 
-**Spec smell.** A recurring, named pattern in a specification correlated with future failure, cataloged in Chapter 13.
+**Spec ID.** An identifier of the form `SPEC-<DOMAIN>-<NNN>`, permanent, never reassigned, and never reused after deprecation.
 
 **Spec refactoring.** A named, repeatable procedure — Motivation, Mechanics, Example — for curing one spec smell, cataloged in Chapter 14.
 
+**Spec smell.** A recurring, named pattern in a specification correlated with future failure, cataloged in Chapter 13.
+
 **State machine.** A finite set of states and the guarded transitions between them, expressed as a table or a diagram rather than conditional prose.
 
-**Status lifecycle.** The four values a specification's `status` field moves through in order: draft, review, active, deprecated.
+**Status lifecycle.** The four values a specification's `status` field moves through in order: draft, review, active, deprecated, with a rejected review returning to draft and a revival returning from deprecated to review.
+
+**Stop condition.** One of the situations — a semantic gap, a contradiction between specifications, an untestable clause, an unlocalized gate failure — in which a spec-driven agent's correct behavior is to halt and report precisely what it does not know, rather than guess a plausible answer and proceed as though the gap had never existed.
 
 **Substitution rule.** An implementation may accept more than its contract requires and guarantee more than its contract promises, but never less of either.
 
 **The Three Gates.** The deterministic validation sequence: syntactic lint, strict type check, contract tests.
 
-**The 300-Line Rule.** An atomic specification never exceeds three hundred lines of Markdown.
+**The 300-Line Rule.** An atomic specification never exceeds three hundred lines of Markdown, a hard limit sized for an agent's attention, a human reviewer's, and the cost of regenerating from it.
 
 **Traceability tag.** A machine-readable annotation, such as `@implements_spec`, joining a function to the specification clause it implements.
 

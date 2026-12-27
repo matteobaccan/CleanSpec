@@ -40,7 +40,7 @@ Introduce a principle with a bold name the first time, then refer to it by name:
 - Schemas: JSON Schema 2020-12 (`"$schema": "https://json-schema.org/draft/2020-12/schema"`). Always include `"additionalProperties": false` on object schemas in spec examples.
 - Diagrams: Mermaid in ```` ```mermaid ```` fences for state machines (`stateDiagram-v2`) and sequences (`sequenceDiagram`). ASCII diagrams in plain ```` ``` ```` fences for pipelines and box layouts (reuse the draft's ASCII art where it exists).
 - Tables: GitHub-flavored Markdown with a header row and alignment row. Every table has a one-sentence lead-in.
-- Tools you may name: JSON Schema, Mermaid, RFC 2119, RFC 8174, Hypothesis, fast-check, mypy, tsc, pytest, Git, CI, CLAUDE.md-style instruction files (say "an agent instruction file such as CLAUDE.md"). Do not name LLM vendors, model names, IDEs, or SaaS products.
+- Tools you may name: JSON Schema, Mermaid, RFC 2119, RFC 8174, Hypothesis, fast-check, mypy, tsc, pytest, Git, CI, OpenAPI, Pydantic, and vendor-neutral agent instruction files (say "an agent instruction file such as `AGENTS.md`"). Do not name LLM vendors, model names, IDEs, or SaaS products; that includes vendor-specific instruction file names, payment providers, chat tools, and hosted databases.
 - Fences always start at column 0 and are never nested. Never wrap a Markdown spec example in an outer fence; show it as plain Markdown at heading levels H3/H4, with inner fences only for code, schemas, YAML, or diagrams.
 - Inside an example spec, use H3 for the spec title (`### SPEC-PAY-042: ...`) and H4 for its sections (`#### 1. Scope`).
 
@@ -77,14 +77,14 @@ Only these IDs may appear in the manuscript. Sections are cited as `SPEC-PAY-042
 
 | ID | Title | Domain | Introduced in | Also used in |
 | :--- | :--- | :--- | :--- | :--- |
-| `SPEC-ARCH-000` | Meridian Platform Architecture (Level 0) | Platform | Chapter 7 | 9, 11 |
-| `SPEC-PAY-042` | Transaction Confirmation Notifications | Payments | Chapter 6 | 5, 9, 10, 12, 13 |
-| `SPEC-ACCT-003` | Withdrawal Authorization | Accounts | Chapter 7 | 3, 10 |
+| `SPEC-ARCH-000` | Meridian Platform Architecture (Level 0) | Platform | Chapter 7 | 8, 9, 11, 12, 15, 17 |
+| `SPEC-PAY-042` | Transaction Confirmation Notifications | Payments | Chapter 6 | 5, 8, 9, 11, 12 |
+| `SPEC-ACCT-003` | Withdrawal Authorization | Accounts | Chapter 3 | 7, 8, 9, 11, 12 |
 | `SPEC-ORD-007` | Order Lifecycle (state machine `FSM-ORD-01`) | Checkout | Chapter 14 | 13, 17 |
-| `SPEC-BILL-017` | Tiered Subscription Upgrade | Billing | Chapter 12 | 8 |
-| `SPEC-CORE-001` | Double-Entry Ledger | Ledger | Chapter 15 | 3, 10 |
+| `SPEC-BILL-017` | Tiered Subscription Upgrade | Billing | Chapter 12 | 8, 9, 11, 13, 14 |
+| `SPEC-CORE-001` | Double-Entry Ledger | Ledger | Chapter 15 | 10, 13 |
 | `SPEC-RATE-009` | Shipping Rate Calculator (reverse spec) | Logistics | Chapter 16 | — |
-| `SPEC-INV-021` | Stock Reservation with Expiry | Inventory | Chapter 17 | 12 |
+| `SPEC-INV-021` | Stock Reservation with Expiry | Inventory | Chapter 17 | — |
 
 Adding an ID requires updating this table and `KNOWN_SPEC_IDS` in `tools/check_manuscript.py`.
 
@@ -105,6 +105,7 @@ Adding an ID requires updating this table and `KNOWN_SPEC_IDS` in `tools/check_m
 - 5 to 8 bullets.
 ```
 
+- A Level 0 architecture spec (`SPEC-ARCH-000`) is the one declared exception to the nine-section template (Chapter 9).
 - Exactly one H1 per chapter file. Sections are H2 and numbered `N.1`, `N.2`, ... Sub-sections are H3, unnumbered.
 - The `## Key Takeaways` heading is followed immediately by the bulleted list, using `-` bullets, with no lead-in sentence.
 - Refer to the closing chapter as "the Epilogue", never "Chapter 18". Refer to appendices as "Appendix A" through "Appendix D".
