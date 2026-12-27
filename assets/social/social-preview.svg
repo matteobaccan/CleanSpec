@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <!-- GitHub social preview (1280x640). Source of truth: edit this file, then re-render social-preview.png. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#12151d"/>
+      <stop offset="100%" stop-color="#0a0c11"/>
+    </linearGradient>
+    <linearGradient id="brace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e8b45a"/>
+      <stop offset="100%" stop-color="#c9903a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e8b45a" fill-opacity="0.6"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+
+  <!-- faint blueprint grid -->
+  <g stroke="#ffffff" stroke-opacity="0.035" stroke-width="1">
+    <path d="M0,80 H1280 M0,160 H1280 M0,240 H1280 M0,320 H1280 M0,400 H1280 M0,480 H1280 M0,560 H1280"/>
+    <path d="M80,0 V640 M240,0 V640 M400,0 V640 M560,0 V640 M720,0 V640 M880,0 V640 M1040,0 V640 M1200,0 V640"/>
+  </g>
+
+  <!-- outer frame -->
+  <rect x="32" y="32" width="1216" height="576" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2"/>
+
+  <!-- opening brace -->
+  <path d="M 150 96
+           C 112 96 102 122 102 162
+           L 102 262
+           C 102 296 88 312 66 320
+           C 88 328 102 344 102 378
+           L 102 478
+           C 102 518 112 544 150 544"
+        fill="none" stroke="url(#brace)" stroke-width="8" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- normative kicker -->
+  <text x="182" y="128" font-family="Consolas, 'Courier New', monospace" font-size="22" letter-spacing="5" fill="#e8b45a" opacity="0.9">SPEC-BOOK-001</text>
+  <text x="182" y="158" font-family="Consolas, 'Courier New', monospace" font-size="16" letter-spacing="2.5" fill="#8a93a6">STATUS: ACTIVE &#183; VERSION 1.0.0</text>
+
+  <!-- hairline -->
+  <line x1="182" y1="182" x2="520" y2="182" stroke="#e8b45a" stroke-width="3" opacity="0.8"/>
+
+  <!-- title -->
+  <text x="178" y="308" font-family="Georgia, 'Times New Roman', serif" font-size="124" font-weight="700" fill="#f4f1ea">Clean Spec</text>
+
+  <!-- subtitle -->
+  <text x="182" y="366" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-style="italic" fill="#c7cbd6">Specification Engineering for the Age of AI</text>
+
+  <!-- normative fragment strip -->
+  <g font-family="Consolas, 'Courier New', monospace" font-size="18" fill="#6b7489">
+    <text x="182" y="436" letter-spacing="0.5">N-1: balance.cents &#8805; 0 for every account, always.</text>
+    <text x="182" y="464" letter-spacing="0.5">Q-1: on success, balance decreases by exactly amount.</text>
+    <text x="182" y="492" letter-spacing="0.5">I-1: &#8721;debits &#8722; &#8721;credits = 0.</text>
+  </g>
+
+  <!-- author -->
+  <text x="182" y="548" font-family="Consolas, 'Courier New', monospace" font-size="24" letter-spacing="4" fill="#f4f1ea">MATTEO BACCAN</text>
+
+  <!-- state-diagram motif: P -> Q -> I -> P -->
+  <g transform="translate(1062 250) scale(0.8) translate(-945 -1225)">
+    <g stroke="#e8b45a" stroke-opacity="0.4" stroke-width="3" fill="none">
+      <path d="M 826 1130 C 920 1080 1040 1080 1132 1128" marker-end="url(#arrow)"/>
+      <path d="M 1150 1176 C 1120 1270 1010 1330 906 1338" marker-end="url(#arrow)"/>
+      <path d="M 862 1310 C 800 1240 786 1180 806 1128" stroke-dasharray="3 7" marker-end="url(#arrow)"/>
+    </g>
+    <g fill="#0e1119" stroke="#e8b45a" stroke-opacity="0.7" stroke-width="3">
+      <circle cx="800" cy="1112" r="34"/>
+      <circle cx="1150" cy="1150" r="34"/>
+      <circle cx="884" cy="1352" r="34"/>
+    </g>
+    <g font-family="Georgia, serif" font-size="28" fill="#e8b45a" opacity="0.9" text-anchor="middle">
+      <text x="800" y="1122">P</text>
+      <text x="1150" y="1160">Q</text>
+      <text x="884" y="1362">I</text>
+    </g>
+  </g>
+
+  <!-- closing brace echo, bottom right -->
+  <path d="M 1130 496
+           C 1168 496 1178 512 1178 536
+           L 1178 548
+           C 1178 562 1192 568 1214 572
+           C 1192 576 1178 582 1178 596"
+        fill="none" stroke="url(#brace)" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+</svg>

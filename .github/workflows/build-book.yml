@@ -91,9 +91,11 @@ jobs:
           retention-days: 30
 
   release:
-    name: Attach build to GitHub Release
+    # Every push to main publishes a downloadable release tagged build-<run number>;
+    # pushing a v*.*.* tag publishes a release under that tag instead.
+    name: Publish GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -108,10 +110,23 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
-          gh release create "${{ github.ref_name }}" \
+          if [ "$REF_TYPE" = "tag" ]; then
+            tag="$REF_NAME"
+            title="Clean Spec $REF_NAME"
+          else
+            tag="build-$RUN_NUMBER"
+            title="Clean Spec build $RUN_NUMBER (${GITHUB_SHA::7})"
+          fi
+          gh release create "$tag" \
+            build/out/clean-spec.pdf \
             build/out/clean-spec.epub \
             build/out/clean-spec.docx \
-            build/out/clean-spec.pdf \
-            --title "Clean Spec ${{ github.ref_name }}" \
-            --generate-notes
+            build/out/clean-spec.md \
+            --target "$GITHUB_SHA" \
+            --title "$title" \
+            --generate-notes \
+            --latest

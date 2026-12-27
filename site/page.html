@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title · Clean Spec</title>
+<meta name="description" content="$title — from Clean Spec: Specification Engineering for the Age of AI, by Matteo Baccan.">
+<link rel="canonical" href="${site}read/$href">
+<meta property="og:type" content="article">
+<meta property="og:title" content="$title · Clean Spec">
+<meta property="og:description" content="Clean Spec: Specification Engineering for the Age of AI.">
+<meta property="og:image" content="${site}social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+$head
+<script defer src="../assets/site.js"></script>
+</head>
+<body class="reader">
+<header class="topbar">
+  <a class="brand" href="../"><span class="brace">{</span> Clean Spec</a>
+  <nav>
+    <a href="../#contents">Contents</a>
+    <a href="../#download">Download</a>
+    <a href="$repo">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <details class="sidebar" id="sidebar">
+    <summary>Contents</summary>
+    <nav aria-label="Book contents">
+$sidebar
+    </nav>
+  </details>
+  <main>
+    <p class="kicker">$part</p>
+    <article>
+$body
+    </article>
+    <nav class="pager" aria-label="Chapter navigation">$pager</nav>
+    <footer class="foot">© 2026 Matteo Baccan · MIT License · <a href="$repo">Source on GitHub</a></footer>
+  </main>
+</div>
+</body>
+</html>

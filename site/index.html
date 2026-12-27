@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clean Spec — Specification Engineering for the Age of AI</title>
+<meta name="description" content="A free book on Spec-Driven Development: how to write specifications that coding agents can compile into correct software. Read online or download PDF, EPUB, DOCX.">
+<link rel="canonical" href="$site">
+<meta property="og:type" content="book">
+<meta property="og:title" content="Clean Spec — Specification Engineering for the Age of AI">
+<meta property="og:description" content="The specification is the software; the code is a build artifact. A free book on Spec-Driven Development for coding agents.">
+<meta property="og:url" content="$site">
+<meta property="og:image" content="${site}social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="home">
+<header class="topbar">
+  <a class="brand" href="./"><span class="brace">{</span> Clean Spec</a>
+  <nav>
+    <a href="#contents">Contents</a>
+    <a href="#download">Download</a>
+    <a href="$repo">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="spec-id">SPEC-BOOK-001</p>
+      <p class="spec-status">STATUS: ACTIVE · VERSION 1.0.0</p>
+      <h1>Clean Spec</h1>
+      <p class="subtitle">Specification Engineering for the Age of AI</p>
+      <p class="thesis">The specification is the software;<br>the code is a build artifact.</p>
+      <p class="author">MATTEO BACCAN</p>
+      <p class="actions">
+        <a class="button primary" href="read/$first">Read online</a>
+        <a class="button" href="${download}pdf">PDF</a>
+        <a class="button" href="${download}epub">EPUB</a>
+      </p>
+      <p class="fine">Free · MIT License · about $words words</p>
+    </div>
+    <a class="hero-cover" href="read/$first"><img src="assets/cover.png" width="1600" height="2400" alt="Cover of Clean Spec: Specification Engineering for the Age of AI"></a>
+  </section>
+
+  <section class="band">
+    <h2>Code became cheap. Agreement did not.</h2>
+    <p class="lede">A coding agent turns three sentences into a working module faster than you can describe it to a colleague. Teams now fail differently: not by shipping slowly, but by shipping quickly what nobody ever agreed on. <em>Clean Spec</em> is a discipline for the artifact that is left once writing code is no longer the hard part.</p>
+    <div class="cards">
+      <article>
+        <h3>Contracts, not conversations</h3>
+        <p>Preconditions, postconditions, and invariants borrowed from Hoare logic, used as a writing discipline. Every silence in a spec is a decision delegated to the statistical habits of public code.</p>
+      </article>
+      <article>
+        <h3>A grammar a generator cannot misread</h3>
+        <p>Markdown for structure and RFC 2119 norms, JSON Schema for data, state tables and diagrams for dynamics. Nine fixed sections, numbered clauses, a hard size limit.</p>
+      </article>
+      <article>
+        <h3>Gates, not hope</h3>
+        <p>Tests are derived from the document, never invented. Every change passes lint, a strict type check, and contract tests before a person reads it.</p>
+      </article>
+      <article>
+        <h3>A shared vocabulary</h3>
+        <p>Eleven named spec smells and nine named refactorings, in the tradition of <em>Clean Code</em>, so that a reviewer can say what is wrong and be understood.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band principles">
+    <h2>Five named principles</h2>
+    <dl>
+      <dt>The Golden Rule of Clean Spec</dt>
+      <dd>Never hand-edit generated code. If the code is wrong, the spec is wrong: fix the spec and regenerate.</dd>
+      <dt>Constraint Density</dt>
+      <dd>Formal constraints divided by total tokens. A Clean Spec maximizes it.</dd>
+      <dt>The Three Levels</dt>
+      <dd>Level 0 architecture and boundaries, Level 1 contracts and data model, Level 2 state rules and edge cases.</dd>
+      <dt>The Three Gates</dt>
+      <dd>Lint, strict type check, contract tests. Mechanical, on every change.</dd>
+      <dt>The 300-Line Rule</dt>
+      <dd>An atomic spec never exceeds 300 lines of Markdown.</dd>
+    </dl>
+  </section>
+
+  <section class="band" id="contents">
+    <h2>Contents</h2>
+    <div class="toc">
+$contents
+    </div>
+  </section>
+
+  <section class="band" id="download">
+    <h2>Download</h2>
+    <p class="lede">Every change to the manuscript is rebuilt and published as a release. These links always point at the latest one.</p>
+    <p class="actions">
+      <a class="button primary" href="${download}pdf">PDF</a>
+      <a class="button" href="${download}epub">EPUB</a>
+      <a class="button" href="${download}docx">DOCX</a>
+      <a class="button" href="${download}md">Markdown</a>
+      <a class="button ghost" href="$repo/releases">All releases</a>
+    </p>
+  </section>
+
+  <section class="band note">
+    <h2>Written by AI, for AI</h2>
+    <p class="lede">The manuscript, style guide, cover, build pipeline, and this site were authored by Claude (Anthropic) inside Claude Code, working chapter by chapter from Matteo Baccan's outline and direction. The book argues that a precise specification is what lets a coding agent produce reliable work. The repository is that argument applied to itself.</p>
+  </section>
+</main>
+
+<footer class="foot">© 2026 Matteo Baccan · MIT License · <a href="$repo">Source on GitHub</a></footer>
+</body>
+</html>
